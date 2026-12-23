@@ -1,0 +1,69 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Result | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .result-container {
+            max-width: 650px;
+            margin: 100px auto;
+            padding: 45px 25px;
+            text-align: center;
+            border: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .result-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+        .result-details {
+            margin: 28px 0;
+            padding: 22px;
+            background: #efede6;
+            text-align: left;
+        }
+        .result-details p {
+            margin: 12px 0;
+        }
+        .result-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 28px;
+            background: #183d32;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="result-container">
+        <span class="eyebrow">CARTORA DEMO PAYMENT</span>
+
+        {% if order.payment_status == "paid" %}
+            <h1>Payment successful.</h1>
+            <p>Your demo payment was recorded successfully.</p>
+        {% else %}
+            <h1>Payment failed.</h1>
+            <p>Your simulated payment was not successful.</p>
+        {% endif %}
+
+        <div class="result-details">
+            <p><strong>Order:</strong> #{{ order.id }}</p>
+            <p><strong>Amount:</strong> ₹{{ order.total_amount }}</p>
+            <p><strong>Payment status:</strong> {{ order.get_payment_status_display }}</p>
+            <p><strong>Order status:</strong> {{ order.get_order_status_display }}</p>
+        </div>
+
+        {% if order.payment_status == "paid" %}
+            <a href="/" class="result-button">CONTINUE SHOPPING</a>
+        {% else %}
+            <a href="{% url 'demo_payment' order.id %}" class="result-button">TRY DEMO PAYMENT AGAIN</a>
+        {% endif %}
+    </main>
+</body>
+</html>

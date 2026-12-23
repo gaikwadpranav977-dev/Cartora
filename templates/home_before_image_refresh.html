@@ -1,0 +1,136 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartora | Objects Worth Keeping</title>
+    <meta name="description" content="Discover thoughtfully selected products at Cartora.">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="#collection">Collection</a>
+        <a href="#about">Our Story</a>
+    </nav>
+    <div class="header-action">
+        {% if user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;">Log out</button>
+    </form>
+    {% if user.is_superuser %}
+        <a href="{% url 'dashboard' %}">Admin Dashboard</a>
+    {% endif %}
+{% else %}
+    <a href="{% url 'login' %}">Log in</a>
+    <a href="{% url 'register' %}">Create account</a>
+{% endif %}
+        <a href="/cart/">Your Bag</a>
+        <a href="#collection">Explore</a>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">THE CARTORA EDIT</span>
+            <h1>Thoughtful finds.<br><em>Better living.</em></h1>
+            <p>
+                Discover a considered collection of everyday essentials,
+                selected for their design, purpose and place in your life.
+            </p>
+            <a href="#collection" class="primary-button">EXPLORE COLLECTION</a>
+        </div>
+        <div class="hero-image" role="img" aria-label="Cartora premium product collection">
+    <img class="hero-slide slide-one" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&h=675&q=85" alt="Luxury wristwatch">
+    <img class="hero-slide slide-two" src="https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=1200&h=675&q=85" alt="Leather wallet">
+    <img class="hero-slide slide-three" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&h=675&q=85" alt="Premium headphones">
+    <img class="hero-slide slide-four" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&h=675&q=85" alt="Designer handbag">
+    <img class="hero-slide slide-five" src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&h=675&q=85" alt="Premium sunglasses">
+    <img class="hero-slide slide-six" src="https://images.unsplash.com/photo-1743309043742-9b4976a16478?auto=format&fit=crop&w=1200&h=675&q=85" alt="Luxury perfume">
+    <img class="hero-slide slide-seven" src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&h=675&q=85" alt="Premium footwear">
+    <img class="hero-slide slide-eight" src="https://images.unsplash.com/photo-1554703539-bb03fd1d1acb?auto=format&fit=crop&w=1200&h=675&q=85" alt="Ceramic coffee mug">
+</div>
+    </section>
+
+    <section class="section" id="collection">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">SELECTED FOR YOU</span>
+                <h2>The collection</h2>
+                <p>Explore the latest additions to Cartora.</p>
+            </div>
+        </div>
+
+        <form method="get" action="/#collection" style="display:flex;flex-wrap:wrap;gap:12px;margin:24px 0;">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search products" aria-label="Search products" style="flex:1;min-width:160px;padding:12px;border:1px solid #e6e3da;background:#fffefa;color:#183d32;">
+
+    <select name="category" aria-label="Filter by category" style="padding:12px;border:1px solid #e6e3da;background:#fffefa;color:#183d32;">
+        <option value="">All categories</option>
+        {% for category in categories %}
+            <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="primary-button">SEARCH</button>
+    <a href="/#collection" style="align-self:center;color:#183d32;">Clear filters</a>
+</form>
+        <div class="product-grid">
+            {% for product in products %}
+                <a href="{% url 'product_detail' product.pk %}" class="product-card">
+                    <div class="product-image">
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <img src="https://placehold.co/600x700/F0EEE7/183D32?text=Cartora" alt="{{ product.name }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-price">₹{{ product.price }}</p>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-products">
+                    <p>Our collection is being prepared. Please check back soon.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <span class="eyebrow">THE CARTORA APPROACH</span>
+        <h2 style="font-family:'Playfair Display',serif;font-size:38px;font-weight:500;">
+            Less noise. Better choices.
+        </h2>
+        <p style="max-width:560px;color:#777970;line-height:1.9;margin-top:16px;">
+            Cartora brings products together in one considered shopping
+            experience, making everyday discovery feel a little more special.
+        </p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

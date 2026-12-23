@@ -1,0 +1,146 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Bag | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .cart-container {
+            max-width: 1050px;
+            margin: 65px auto;
+            padding: 0 6%;
+        }
+        .cart-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 44px;
+            font-weight: 500;
+            margin-bottom: 35px;
+        }
+        .cart-item {
+            display: grid;
+            grid-template-columns: 110px 1fr auto;
+            gap: 24px;
+            align-items: center;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .cart-item img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            background: #efede6;
+            padding: 8px;
+        }
+        .cart-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .cart-muted {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+        .cart-total {
+            text-align: right;
+            margin-top: 35px;
+            font-size: 21px;
+            font-weight: 700;
+        }
+        .empty-cart {
+            padding: 55px 20px;
+            text-align: center;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+        @media(max-width:600px) {
+            .cart-item {
+                grid-template-columns: 80px 1fr;
+                gap: 15px;
+            }
+            .cart-item img {
+                width: 80px;
+                height: 90px;
+            }
+            .cart-item > div:last-child {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#collection">Collection</a>
+    </nav>
+    <div class="header-action">
+        <a href="/cart/">Your Bag</a>
+    </div>
+</header>
+
+<main class="cart-container">
+    <span class="eyebrow">YOUR SELECTION</span>
+    <h1 class="cart-title">Your shopping bag</h1>
+
+    {% if items %}
+        {% for item in items %}
+            <div class="cart-item">
+                {% if item.product.image_url %}
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                {% else %}
+                    <img src="https://placehold.co/200x200/F0EEE7/183D32?text=Cartora" alt="{{ item.product.name }}">
+                {% endif %}
+
+                <div>
+                    <span class="product-category">{{ item.product.category }}</span>
+                    <h3>{{ item.product.name }}</h3>
+                    <form method="post" action="{% url 'update_cart' item.product.pk %}" style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+    {% csrf_token %}
+    <button type="submit" name="action" value="decrease" aria-label="Decrease quantity" style="width:32px;height:32px;border:1px solid #e6e3da;background:#fffefa;color:#183d32;cursor:pointer;">−</button>
+    <span>{{ item.quantity }}</span>
+    <button type="submit" name="action" value="increase" aria-label="Increase quantity" style="width:32px;height:32px;border:1px solid #e6e3da;background:#fffefa;color:#183d32;cursor:pointer;">+</button>
+</form>
+<form method="post" action="{% url 'remove_from_cart' item.product.pk %}" style="margin-top:8px;">
+    {% csrf_token %}
+    <button type="submit" style="border:0;background:transparent;color:#777970;text-decoration:underline;cursor:pointer;padding:0;">Remove</button>
+</form>
+                    <p class="cart-muted">₹{{ item.product.price }} each</p>
+                </div>
+
+                <div>
+                    <strong>₹{{ item.subtotal }}</strong>
+                </div>
+            </div>
+        {% endfor %}
+
+        <div class="cart-total">
+            Total: ₹{{ total }}
+        </div>
+
+       <div style="display:flex;justify-content:flex-end;gap:15px;margin-top:25px;flex-wrap:wrap;">
+    <a href="/#collection" class="primary-button">CONTINUE SHOPPING</a>
+    <a href="{% url 'checkout' %}" class="primary-button">PROCEED TO CHECKOUT</a>
+</div>
+    {% else %}
+        <div class="empty-cart">
+            <h2 style="font-family:'Playfair Display',serif;font-weight:500;">Your bag is empty.</h2>
+            <p style="color:#777970;margin:15px 0 25px;">Discover something worth keeping.</p>
+            <a href="/#collection" class="primary-button">EXPLORE COLLECTION</a>
+        </div>
+    {% endif %}
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+

@@ -1,0 +1,777 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+    --cream: #f6f4ee;
+    --paper: #fffefa;
+    --green: #183d32;
+    --green-dark: #102b24;
+    --muted: #777970;
+    --line: #e6e3da;
+    --accent: #c8a66a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--cream);
+    color: var(--green-dark);
+    font-family: 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.site-header {
+    height: 82px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+}
+
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    color: var(--green);
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    gap: 34px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nav-links a {
+    transition: color .25s ease;
+}
+
+.nav-links a:hover {
+    color: var(--accent);
+}
+
+.header-action {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    font-size: 13px;
+}
+
+.hero {
+    min-height: 570px;
+    padding: 75px 8%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 55px;
+    background: var(--paper);
+}
+
+.hero-copy {
+    max-width: 520px;
+}
+
+.eyebrow {
+    display: inline-block;
+    color: #927447;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(46px, 5.2vw, 72px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    font-weight: 500;
+    margin-bottom: 23px;
+}
+
+.hero h1 em {
+    color: #9b8056;
+    font-weight: 500;
+}
+
+.hero-copy p {
+    max-width: 410px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 32px;
+}
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 49px;
+    padding: 0 25px;
+    background: var(--green);
+    color: white;
+    border: 1px solid var(--green);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    transition: background .25s ease, transform .25s ease;
+}
+
+.primary-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-2px);
+}
+
+.hero-image {
+    position: relative;
+    min-height: 410px;
+    overflow: hidden;
+    background: #e9e6de;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: heroFade 20s infinite;
+    will-change: opacity, transform;
+}
+
+.slide-one {
+    animation-delay: 0s;
+}
+
+.slide-two {
+    animation-delay: 5s;
+}
+
+.slide-three {
+    animation-delay: 10s;
+}
+
+.slide-four {
+    animation-delay: 15s;
+}
+
+@keyframes heroFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+    8% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    33% {
+        opacity: 0;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        animation: none;
+    }
+
+    .slide-one {
+        opacity: 1;
+    }
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: heroFade 20s infinite;
+    will-change: opacity, transform;
+}
+
+.slide-one {
+    animation-delay: 0s;
+}
+
+.slide-two {
+    animation-delay: 5s;
+}
+
+.slide-three {
+    animation-delay: 10s;
+}
+
+.slide-four {
+    animation-delay: 15s;
+}
+
+@keyframes heroFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+    8% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    33% {
+        opacity: 0;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        animation: none;
+    }
+
+    .slide-one {
+        opacity: 1;
+    }
+}
+
+.section {
+    padding: 90px 8%;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 38px;
+}
+
+.section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 500;
+    letter-spacing: -1px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 9px;
+}
+
+.text-link {
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--green);
+    padding-bottom: 5px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.product-card {
+    min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(25, 45, 35, .08);
+}
+
+.product-image {
+    height: 290px;
+    background: #e9e6de;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.045);
+}
+
+.product-info {
+    padding: 20px;
+}
+
+.product-category {
+    color: #9b8056;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.product-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    font-weight: 500;
+    margin: 9px 0;
+}
+
+.product-price {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.empty-products {
+    grid-column: 1 / -1;
+    padding: 45px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.site-footer {
+    padding: 45px 8%;
+    background: var(--green-dark);
+    color: #f6f4ee;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+}
+
+.site-footer p {
+    color: #c5cec7;
+    font-size: 12px;
+}
+
+@media (max-width: 850px) {
+    .site-header {
+        padding: 0 5%;
+    }
+
+    .nav-links {
+        gap: 16px;
+    }
+
+    .hero {
+        padding: 60px 6%;
+        gap: 30px;
+    }
+
+    .section {
+        padding: 65px 6%;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        height: auto;
+        min-height: 75px;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 18px 5%;
+    }
+
+    .logo {
+        font-size: 27px;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 55px 6%;
+    }
+
+    .hero-image {
+    position: relative;
+    min-height: 410px;
+    overflow: hidden;
+    background: #e9e6de;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: heroFade 20s infinite;
+    will-change: opacity, transform;
+}
+
+.slide-one {
+    animation-delay: 0s;
+}
+
+.slide-two {
+    animation-delay: 5s;
+}
+
+.slide-three {
+    animation-delay: 10s;
+}
+
+.slide-four {
+    animation-delay: 15s;
+}
+
+@keyframes heroFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+    8% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    33% {
+        opacity: 0;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        animation: none;
+    }
+
+    .slide-one {
+        opacity: 1;
+    }
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: heroFade 20s infinite;
+    will-change: opacity, transform;
+}
+
+.slide-one {
+    animation-delay: 0s;
+}
+
+.slide-two {
+    animation-delay: 5s;
+}
+
+.slide-three {
+    animation-delay: 10s;
+}
+
+.slide-four {
+    animation-delay: 15s;
+}
+
+@keyframes heroFade {
+    0% {
+        opacity: 0;
+        transform: scale(1.04);
+    }
+    8% {
+        opacity: 1;
+    }
+    25% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    33% {
+        opacity: 0;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        animation: none;
+    }
+
+    .slide-one {
+        opacity: 1;
+    }
+}
+
+    .hero h1 {
+        font-size: 48px;
+    }
+
+    .section-heading {
+        align-items: start;
+        flex-direction: column;
+    }
+
+    .section-heading h2 {
+        font-size: 35px;
+    }
+
+    .product-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .product-image {
+        height: 320px;
+    }
+
+    .site-footer {
+        flex-direction: column;
+        align-items: start;
+    }
+}
+
+/* Product image fit correction */
+.product-image {
+    background: #efede6;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 16px;
+}
+
+.detail-image {
+    object-fit: contain;
+    background: #efede6;
+    padding: 20px;
+}
+
+
+
+/* Cartora premium hero layout correction */
+.hero {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(30px, 4vw, 65px);
+    padding: 65px 7%;
+    min-height: 620px;
+    overflow: hidden;
+}
+
+.hero-copy {
+    width: 100%;
+    max-width: 620px;
+}
+
+.hero h1 {
+    font-size: clamp(44px, 4.2vw, 64px);
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+}
+
+.hero-image {
+    width: 100%;
+    height: clamp(360px, 34vw, 500px);
+    min-height: 0;
+    aspect-ratio: 1.2 / 1;
+    overflow: hidden;
+    background: #e9e6de;
+}
+
+.hero-slide {
+    object-fit: cover;
+    object-position: center;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 55px 6%;
+        gap: 35px;
+    }
+
+    .hero-image {
+        height: 340px;
+    }
+
+    .hero h1 {
+        font-size: 46px;
+    }
+}
+
+
+/* Final fixed-size rotating hero */
+.hero {
+    grid-template-columns: 1fr 1fr;
+    min-height: 570px;
+    padding: 75px 8%;
+    gap: 55px;
+    overflow: hidden;
+}
+
+.hero-copy {
+    max-width: 520px;
+}
+
+.hero h1 {
+    font-size: clamp(46px, 5.2vw, 72px);
+}
+
+.hero-image {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    min-height: 410px;
+    aspect-ratio: auto;
+    overflow: hidden;
+    background: #e9e6de;
+}
+
+.hero-slide {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 768px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 55px 6%;
+        gap: 35px;
+    }
+
+    .hero-image {
+        height: 300px;
+        min-height: 300px;
+    }
+}
+
+
+/* Cartora refined hero slideshow */
+.hero-slide {
+    animation-duration: 40s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    transform: none;
+}
+
+.slide-one   { animation-delay: 0s; }
+.slide-two   { animation-delay: 5s; }
+.slide-three { animation-delay: 10s; }
+.slide-four  { animation-delay: 15s; }
+.slide-five  { animation-delay: 20s; }
+.slide-six   { animation-delay: 25s; }
+.slide-seven { animation-delay: 30s; }
+.slide-eight { animation-delay: 35s; }
+
+@keyframes heroFade {
+    0% { opacity: 0; }
+    2% { opacity: 1; }
+    12.5% { opacity: 1; }
+    14.5% { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+
+/* Keep complete products visible in the hero slideshow */
+.hero-slide {
+    object-fit: contain !important;
+    padding: 12px;
+    background: #e9e6de;
+}
+
+
+/* Cartora final hero image presentation */
+.hero-image {
+    width: 100%;
+    height: 410px;
+    min-height: 410px;
+    overflow: hidden;
+    background: #e9e6de;
+}
+
+.hero-slide {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* Product stock availability */
+.stock-status {
+    display: inline-block;
+    margin-top: 9px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.stock-status.in-stock {
+    color: #52745b;
+}
+
+.stock-status.out-of-stock {
+    color: #a35d50;
+}
+

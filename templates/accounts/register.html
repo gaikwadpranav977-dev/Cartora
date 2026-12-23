@@ -1,0 +1,79 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .account-container {
+            max-width: 480px;
+            margin: 65px auto;
+            padding: 30px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+        .account-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 38px;
+            margin: 12px 0 25px;
+        }
+        .account-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--green);
+            box-sizing: border-box;
+        }
+        .account-container .helptext {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .account-container ul {
+            padding-left: 18px;
+        }
+        .errorlist {
+            color: #a12d28;
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#collection">Collection</a>
+    </nav>
+    <div class="header-action">
+        <a href="/cart/">Your Bag</a>
+    </div>
+</header>
+
+<main class="account-container">
+    <span class="eyebrow">CARTORA ACCOUNT</span>
+    <h1>Create an account</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="primary-button">CREATE ACCOUNT</button>
+    </form>
+
+    <p style="margin-top:20px;">
+        Already have an account?
+        <a href="{% url 'login' %}">Log in</a>
+    </p>
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

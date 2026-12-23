@@ -1,0 +1,78 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .legal-page { max-width: 900px; margin: 65px auto; padding: 0 6%; }
+        .legal-heading { font-family: "Playfair Display", serif; font-size: 44px; color: #183b32; }
+        .legal-date { color: #888; margin: 12px 0 35px; font-size: 14px; }
+        .legal-content { background: #fff; border: 1px solid #dedbd2; padding: 35px; line-height: 1.85; color: #555; }
+        .legal-content h2 { font-family: "Playfair Display", serif; color: #183b32; font-size: 23px; margin: 28px 0 10px; }
+        .legal-content h2:first-child { margin-top: 0; }
+        .legal-content p { margin-bottom: 14px; }
+        .legal-nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 6%; border-bottom: 1px solid #e5e2da; }
+        .legal-brand { font-family: "Playfair Display", serif; font-size: 26px; color: #183b32; text-decoration: none; }
+        .legal-nav a:last-child { color: #183b32; text-decoration: none; }
+        .legal-back { display: inline-block; margin-top: 25px; color: #183b32; }
+        @media(max-width: 600px) {
+            .legal-heading { font-size: 35px; }
+            .legal-content { padding: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="legal-nav">
+        <a href="{% url 'home' %}" class="legal-brand">CARTORA</a>
+        <a href="{% url 'home' %}">Continue Shopping</a>
+    </nav>
+
+    <main class="legal-page">
+        <h1 class="legal-heading">Terms & Conditions</h1>
+        <p class="legal-date">Last updated: 23 December 2026</p>
+
+        <div class="legal-content">
+            <h2>1. About Cartora</h2>
+            <p>Cartora is an educational e-commerce website developed as part of an internship project. It demonstrates common online shopping features for learning and evaluation purposes.</p>
+
+            <h2>2. Acceptance of Terms</h2>
+            <p>By accessing or using this website, you acknowledge these terms. If you do not agree with them, please do not use the website.</p>
+
+            <h2>3. User Accounts</h2>
+            <p>You are responsible for providing accurate account information and keeping your login credentials private. You should not share your password with others.</p>
+
+            <h2>4. Product Information</h2>
+            <p>Products, descriptions, prices, images and stock levels are provided for demonstration purposes. They may not represent real products available for commercial purchase.</p>
+
+            <h2>5. Shopping Cart and Orders</h2>
+            <p>The cart and checkout features demonstrate a typical e-commerce workflow. Orders created on this website are demonstration records and do not represent a commitment to deliver physical goods.</p>
+
+            <h2>6. Demo Payments</h2>
+            <p>All online payment actions are simulated. No real money is charged, transferred or collected. Never enter actual card numbers, banking credentials, UPI PINs or other financial secrets.</p>
+
+            <h2>7. Order Status and Inventory</h2>
+            <p>Order statuses, payment results and stock changes are used to demonstrate application functionality. They should not be treated as confirmation of a real purchase or delivery.</p>
+
+            <h2>8. Acceptable Use</h2>
+            <p>You agree not to misuse the website, attempt unauthorized access, interfere with its operation or submit harmful content.</p>
+
+            <h2>9. Intellectual Property</h2>
+            <p>The Cartora project code, branding and original design elements are part of this educational project. Product images or other third-party materials may belong to their respective owners.</p>
+
+            <h2>10. Availability and Changes</h2>
+            <p>Features may be modified, interrupted or removed during development. The project is provided as an educational demonstration without guarantees of uninterrupted availability.</p>
+
+            <h2>11. Limitation of Use</h2>
+            <p>Cartora is not a live commercial shopping service. Do not rely on it for real purchases, payments, shipping or customer support.</p>
+
+            <h2>12. Changes to These Terms</h2>
+            <p>These terms may be updated as the project develops. The latest version will be displayed on this page.</p>
+        </div>
+
+        <a class="legal-back" href="{% url 'home' %}">← Back to Home</a>
+    </main>
+</body>
+</html>

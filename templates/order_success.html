@@ -1,0 +1,68 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Received | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .success-container {
+            max-width: 680px;
+            margin: 100px auto;
+            padding: 45px 25px;
+            text-align: center;
+            border: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .success-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+        .order-info {
+            margin: 30px 0;
+            padding: 22px;
+            background: #efede6;
+            text-align: left;
+        }
+        .order-info p {
+            margin: 12px 0;
+        }
+        .success-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 28px;
+            background: #183d32;
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <main class="success-container">
+        <span class="eyebrow">CARTORA ORDER UPDATE</span>
+        <h1>Order received.</h1>
+        <p>Your order has been saved successfully.</p>
+
+        <div class="order-info">
+            <p><strong>Order number:</strong> #{{ order.id }}</p>
+            <p><strong>Total:</strong> ₹{{ order.total_amount }}</p>
+            <p><strong>Payment method:</strong> {{ order.get_payment_method_display }}</p>
+            <p><strong>Payment status:</strong> {{ order.get_payment_status_display }}</p>
+            <p><strong>Order status:</strong> {{ order.get_order_status_display }}</p>
+        </div>
+
+        {% if order.payment_method == "online" %}
+            <p>This is an internship demo. Your online payment is still pending.</p>
+            <a href="/cart/demo-payment/{{ order.id }}/" class="success-button">
+                CONTINUE TO DEMO PAYMENT
+            </a>
+        {% else %}
+            <p>Please pay when your order is delivered.</p>
+            <a href="/" class="success-button">CONTINUE SHOPPING</a>
+        {% endif %}
+    </main>
+</body>
+</html>

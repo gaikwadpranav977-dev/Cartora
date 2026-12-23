@@ -1,0 +1,210 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .checkout-container {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 0 6%;
+        }
+        .checkout-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 500;
+            margin-bottom: 35px;
+        }
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: 55px;
+        }
+        .checkout-section {
+            border: 1px solid var(--line);
+            padding: 28px;
+            background: var(--paper);
+            margin-bottom: 22px;
+        }
+        .checkout-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 25px;
+            margin-bottom: 22px;
+        }
+        .checkout-field {
+            margin-bottom: 18px;
+        }
+        .checkout-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .checkout-field textarea {
+            width: 100%;
+            min-height: 115px;
+            padding: 13px;
+            border: 1px solid var(--line);
+            background: #fffefa;
+            font: inherit;
+            resize: vertical;
+        }
+        .payment-option {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+        }
+        .payment-option:last-child {
+            border-bottom: 0;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 22px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .checkout-submit {
+            width: 100%;
+            margin-top: 25px;
+            padding: 16px;
+            background: #183d32;
+            color: white;
+            border: 1px solid #183d32;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .checkout-submit:hover {
+            background: #285746;
+        }
+        @media(max-width:750px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .checkout-title {
+                font-size: 34px;
+            }
+            .checkout-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/cart/">Your Bag</a>
+    </nav>
+</header>
+
+<main class="checkout-container">
+    <span class="eyebrow">ALMOST YOURS</span>
+    <h1 class="checkout-title">Checkout</h1>
+
+{% if error %}
+    <div style="padding:15px 18px;margin-bottom:22px;background:#f8eeeb;border:1px solid #dfc2b9;color:#9a5145;">
+        {{ error }}
+    </div>
+{% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="checkout-layout">
+            <div>
+                <section class="checkout-section">
+                    <h2>Delivery details</h2>
+                    <p style="margin-bottom:18px;color:var(--muted);font-size:14px;">
+                        Ordering as {{ request.user.username }}
+                    </p>
+
+                    <div class="checkout-field">
+                        <label for="shipping_address">Full delivery address</label>
+                        <textarea
+                            id="shipping_address"
+                            name="shipping_address"
+                            placeholder="House number, street, area, city, state and PIN code"
+                            required
+                        >{{ shipping_address|default:"" }}</textarea>
+                    </div>
+                </section>
+
+                <section class="checkout-section">
+                    <h2>Payment method</h2>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="cod" {% if payment_method == "cod" %}checked{% endif %} required>
+                        <span>
+                            <strong>Cash on Delivery</strong><br>
+                            <small style="color:var(--muted);">Pay when your order arrives.</small>
+                        </span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="online" {% if payment_method == "online" %}checked{% endif %} required>
+                        <span>
+                            <strong>Online Payment</strong><br>
+                            <small style="color:var(--muted);">Demo payment simulation only. No real money will be charged.</small>
+                        </span>
+                    </label>
+                </section>
+            </div>
+
+            <aside class="checkout-section">
+                <h2>Order summary</h2>
+
+                {% for item in items %}
+                    <div class="summary-row">
+                        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                        <strong>₹{{ item.subtotal }}</strong>
+                    </div>
+                {% endfor %}
+
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span>₹{{ total }}</span>
+                </div>
+
+                <button type="submit" class="checkout-submit">
+                    CONTINUE TO PAYMENT
+                </button>
+
+                <p style="font-size:12px;color:var(--muted);margin-top:15px;text-align:center;">
+                    This is an internship demonstration. No real payment is processed.
+                </p>
+            </aside>
+        </div>
+    </form>
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,81 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Payment | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .payment-container {
+            max-width: 620px;
+            margin: 90px auto;
+            padding: 40px 25px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            text-align: center;
+        }
+        .payment-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+        .payment-details {
+            margin: 28px 0;
+            padding: 20px;
+            background: #efede6;
+            text-align: left;
+        }
+        .payment-details p {
+            margin: 12px 0;
+        }
+        .demo-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 14px;
+            border: 1px solid #183d32;
+            background: #183d32;
+            color: white;
+            cursor: pointer;
+        }
+        .failure-button {
+            background: white;
+            color: #183d32;
+        }
+        .demo-notice {
+            color: #8b5b24;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+    <main class="payment-container">
+        <span class="eyebrow">INTERNSHIP DEMONSTRATION</span>
+        <h1>Demo payment</h1>
+        <p>No real money will be charged.</p>
+
+        <div class="payment-details">
+            <p><strong>Order:</strong> #{{ order.id }}</p>
+            <p><strong>Amount:</strong> ₹{{ order.total_amount }}</p>
+            <p><strong>Payment status:</strong> {{ order.get_payment_status_display }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <button class="demo-button" type="submit" name="result" value="success">
+                SIMULATE SUCCESSFUL PAYMENT
+            </button>
+            <button class="demo-button failure-button" type="submit" name="result" value="failure">
+                SIMULATE FAILED PAYMENT
+            </button>
+        </form>
+
+        <p class="demo-notice">
+            This is a simulated payment for an academic internship project only.
+        </p>
+    </main>
+</body>
+</html>

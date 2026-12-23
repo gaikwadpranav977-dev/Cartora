@@ -1,0 +1,165 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .profile-page {
+            max-width: 850px;
+            margin: 65px auto;
+            padding: 0 6%;
+        }
+        .profile-heading {
+            font-family: "Playfair Display", serif;
+            font-size: 44px;
+            color: #183b32;
+            margin-bottom: 8px;
+        }
+        .profile-subtitle {
+            color: #777;
+            margin-bottom: 35px;
+        }
+        .profile-card {
+            background: #fff;
+            border: 1px solid #dedbd2;
+            padding: 35px;
+        }
+        .profile-avatar {
+            width: 75px;
+            height: 75px;
+            background: #183b32;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Playfair Display", serif;
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+        .profile-name {
+            font-family: "Playfair Display", serif;
+            font-size: 28px;
+            color: #183b32;
+            margin-bottom: 5px;
+        }
+        .profile-label {
+            color: #888;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+        .profile-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            border-top: 1px solid #e5e2da;
+            margin-top: 28px;
+            padding-top: 25px;
+        }
+        .profile-info strong {
+            display: block;
+            color: #183b32;
+            margin-top: 8px;
+            overflow-wrap: anywhere;
+        }
+        .profile-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        .profile-actions a {
+            display: inline-block;
+            padding: 13px 22px;
+            background: #183b32;
+            color: white;
+            text-decoration: none;
+        }
+        .profile-actions a.secondary {
+            background: transparent;
+            color: #183b32;
+            border: 1px solid #183b32;
+        }
+        .profile-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            border-bottom: 1px solid #e5e2da;
+        }
+        .profile-brand {
+            font-family: "Playfair Display", serif;
+            font-size: 26px;
+            color: #183b32;
+            text-decoration: none;
+        }
+        .profile-nav a:last-child {
+            color: #183b32;
+            text-decoration: none;
+        }
+        @media(max-width: 600px) {
+            .profile-heading { font-size: 35px; }
+            .profile-card { padding: 22px; }
+            .profile-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="profile-nav">
+        <a href="{% url 'home' %}" class="profile-brand">CARTORA</a>
+        <a href="{% url 'home' %}">Continue Shopping</a>
+    </nav>
+
+    <main class="profile-page">
+        <p class="profile-label">YOUR ACCOUNT</p>
+        <h1 class="profile-heading">My Profile</h1>
+        <p class="profile-subtitle">Your personal account information.</p>
+
+        <section class="profile-card">
+            <div class="profile-avatar">
+                {{ profile_user.username|first|upper }}
+            </div>
+
+            <h2 class="profile-name">
+                {% if profile_user.get_full_name %}
+                    {{ profile_user.get_full_name }}
+                {% else %}
+                    {{ profile_user.username }}
+                {% endif %}
+            </h2>
+            <p class="profile-subtitle">Cartora customer account</p>
+
+            <div class="profile-info">
+                <div>
+                    <span class="profile-label">USERNAME</span>
+                    <strong>{{ profile_user.username }}</strong>
+                </div>
+                <div>
+                    <span class="profile-label">EMAIL ADDRESS</span>
+                    <strong>{{ profile_user.email|default:"Not provided" }}</strong>
+                </div>
+                <div>
+                    <span class="profile-label">FIRST NAME</span>
+                    <strong>{{ profile_user.first_name|default:"Not provided" }}</strong>
+                </div>
+                <div>
+                    <span class="profile-label">LAST NAME</span>
+                    <strong>{{ profile_user.last_name|default:"Not provided" }}</strong>
+                </div>
+                <div>
+                    <span class="profile-label">MEMBER SINCE</span>
+                    <strong>{{ profile_user.date_joined|date:"d M Y" }}</strong>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <a href="{% url 'order_history' %}">My Orders</a>
+                <a href="{% url 'home' %}" class="secondary">Continue Shopping</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

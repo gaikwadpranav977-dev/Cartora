@@ -1,0 +1,126 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .account-container {
+            max-width: 480px;
+            margin: 65px auto;
+            padding: 30px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+        .account-container h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 38px;
+            margin: 12px 0 25px;
+        }
+        .account-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--green);
+            box-sizing: border-box;
+        }
+        .errorlist {
+            color: #a12d28;
+        }
+        @media (max-width: 520px) {
+            .account-container {
+                margin: 30px 16px;
+                padding: 20px;
+            }
+        }
+    </style>
+<style>
+    .account-container {
+        max-width: 440px;
+        padding: 40px;
+        box-sizing: border-box;
+    }
+    .account-container h1 {
+        margin: 12px 0 28px;
+    }
+    .account-container form p {
+        margin: 0 0 20px;
+    }
+    .account-container form label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--green);
+    }
+    .account-container input {
+        display: block;
+        min-height: 48px;
+        margin: 8px 0 0;
+        border: 1px solid #c9c9bf;
+        border-radius: 2px;
+        font: inherit;
+    }
+    .account-container input:focus {
+        outline: 2px solid var(--green);
+        outline-offset: 2px;
+    }
+    .account-container .primary-button {
+        width: 100%;
+        margin-top: 4px;
+        cursor: pointer;
+    }
+    .account-container a {
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    @media (max-width: 520px) {
+        .account-container {
+            margin: 30px 16px;
+            padding: 24px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#collection">Collection</a>
+    </nav>
+    <div class="header-action">
+        <a href="/cart/">Your Bag</a>
+    </div>
+</header>
+
+<main class="account-container">
+    <span class="eyebrow">CARTORA ACCOUNT</span>
+    <h1>Log in</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="primary-button">LOG IN</button>
+    </form>
+
+    <p style="margin-top:20px;">
+        New to Cartora?
+        <a href="{% url 'register' %}">Create an account</a>
+    </p>
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+

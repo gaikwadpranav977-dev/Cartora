@@ -1,0 +1,79 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.id }} | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .detail-container { max-width: 1000px; margin: 60px auto; padding: 0 6%; }
+        .detail-title { font-family: "Playfair Display", serif; font-size: 42px; color: #183b32; }
+        .detail-panel { border: 1px solid #dedbd2; background: #fff; padding: 25px; margin: 22px 0; }
+        .detail-panel h2 { color: #183b32; font-size: 21px; margin-bottom: 18px; }
+        .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+        .detail-label { color: #888; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+        .detail-value { display: block; margin-top: 7px; color: #183b32; }
+        .detail-item { display: flex; justify-content: space-between; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e5e2da; }
+        .detail-total { display: flex; justify-content: space-between; padding-top: 20px; font-size: 20px; font-weight: bold; color: #183b32; }
+        .detail-back { color: #183b32; text-decoration: none; display: inline-block; margin-top: 15px; }
+        @media(max-width: 600px) {
+            .detail-grid { grid-template-columns: 1fr; }
+            .detail-title { font-size: 34px; }
+            .detail-panel { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="detail-container">
+        <a class="detail-back" href="{% url 'order_history' %}">← Back to My Orders</a>
+
+        <p class="detail-label">ORDER DETAILS</p>
+        <h1 class="detail-title">Order #{{ order.id }}</h1>
+
+        <section class="detail-panel">
+            <h2>Order Information</h2>
+            <div class="detail-grid">
+                <div>
+                    <span class="detail-label">Order Date</span>
+                    <strong class="detail-value">{{ order.created_at|date:"d M Y, h:i A" }}</strong>
+                </div>
+                <div>
+                    <span class="detail-label">Order Status</span>
+                    <strong class="detail-value">{{ order.get_order_status_display }}</strong>
+                </div>
+                <div>
+                    <span class="detail-label">Payment Method</span>
+                    <strong class="detail-value">{{ order.get_payment_method_display }}</strong>
+                </div>
+                <div>
+                    <span class="detail-label">Payment Status</span>
+                    <strong class="detail-value">{{ order.get_payment_status_display }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-panel">
+            <h2>Shipping Address</h2>
+            <p>{{ order.shipping_address|linebreaksbr }}</p>
+        </section>
+
+        <section class="detail-panel">
+            <h2>Items Ordered</h2>
+            {% for item in order.items.all %}
+                <div class="detail-item">
+                    <div>
+                        <strong>{{ item.product.name }}</strong>
+                        <p>Quantity: {{ item.quantity }}</p>
+                    </div>
+                    <strong>₹{{ item.price }}</strong>
+                </div>
+            {% endfor %}
+            <div class="detail-total">
+                <span>Total</span>
+                <span>₹{{ order.total_amount }}</span>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

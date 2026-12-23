@@ -1,0 +1,173 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .orders-page {
+            max-width: 1100px;
+            margin: 65px auto;
+            padding: 0 6%;
+        }
+        .orders-heading {
+            font-family: "Playfair Display", serif;
+            font-size: 44px;
+            color: #183b32;
+            margin-bottom: 8px;
+        }
+        .orders-subtitle {
+            color: #777;
+            margin-bottom: 35px;
+        }
+        .order-card {
+            background: #fff;
+            border: 1px solid #dedbd2;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e2da;
+            padding-bottom: 18px;
+        }
+        .order-number {
+            color: #183b32;
+            font-size: 23px;
+            margin: 5px 0;
+        }
+        .order-label {
+            color: #888;
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+        .order-date {
+            color: #777;
+            font-size: 14px;
+        }
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 22px 0;
+        }
+        .order-info strong {
+            display: block;
+            color: #183b32;
+            margin-top: 8px;
+        }
+        .order-products {
+            border-top: 1px solid #e5e2da;
+            padding-top: 15px;
+            color: #555;
+            font-size: 14px;
+        }
+        .empty-orders {
+            padding: 55px 20px;
+            text-align: center;
+            border: 1px solid #dedbd2;
+        }
+        .empty-orders a {
+            display: inline-block;
+            margin-top: 18px;
+            background: #183b32;
+            color: white;
+            padding: 13px 24px;
+            text-decoration: none;
+        }
+        .orders-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            border-bottom: 1px solid #e5e2da;
+        }
+        .orders-brand {
+            font-family: "Playfair Display", serif;
+            font-size: 26px;
+            color: #183b32;
+            text-decoration: none;
+        }
+        .orders-nav a:last-child {
+            color: #183b32;
+            text-decoration: none;
+        }
+        @media(max-width: 600px) {
+            .order-info {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .orders-heading {
+                font-size: 35px;
+            }
+            .order-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="orders-nav">
+        <a href="{% url 'home' %}" class="orders-brand">CARTORA</a>
+        <a href="{% url 'home' %}">Continue Shopping</a>
+    </nav>
+
+    <main class="orders-page">
+        <p class="order-label">YOUR ACCOUNT</p>
+        <h1 class="orders-heading">My Orders</h1>
+        <p class="orders-subtitle">Your purchases, all in one place.</p>
+
+        {% if orders %}
+            {% for order in orders %}
+                <article class="order-card">
+                    <div class="order-top">
+                        <div>
+                            <span class="order-label">ORDER NUMBER</span>
+                            <h2 class="order-number">#{{ order.id }}</h2>
+                        </div>
+                        <span class="order-date">{{ order.created_at|date:"d M Y" }}</span>
+                    </div>
+
+                    <div class="order-info">
+                        <div>
+                            <span class="order-label">TOTAL AMOUNT</span>
+                            <strong>₹{{ order.total_amount }}</strong>
+                        </div>
+                        <div>
+                            <span class="order-label">PAYMENT STATUS</span>
+                            <strong>{{ order.get_payment_status_display }}</strong>
+                        </div>
+                        <div>
+                            <span class="order-label">ORDER STATUS</span>
+                            <strong>{{ order.get_order_status_display }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="order-products">
+                        <span class="order-label">ITEMS ORDERED</span>
+                        {% for item in order.items.all %}
+                            <p>{{ item.product.name }} × {{ item.quantity }}</p>
+                        {% endfor %}
+                    </div>
+
+                    <a href="{% url 'order_detail' order.id %}" style="display:inline-block; margin-top:18px; color:#183b32; font-weight:600; text-decoration:underline;">
+                        View Order Details →
+                    </a>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-orders">
+                <h2>No orders yet</h2>
+                <p>Your Cartora purchases will appear here.</p>
+                <a href="{% url 'home' %}">Explore Collection</a>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
+

@@ -1,0 +1,84 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 6%;
+        }
+        .dashboard-heading {
+            font-family: "Playfair Display", serif;
+            font-size: 42px;
+            color: #183b32;
+            margin-bottom: 8px;
+        }
+        .dashboard-subtitle {
+            color: #666;
+            margin-bottom: 32px;
+        }
+        .dashboard-panel {
+            background: #fff;
+            border: 1px solid #dedbd2;
+            padding: 24px;
+            overflow-x: auto;
+        }
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .dashboard-table th {
+            background: #183b32;
+            color: #fff;
+            padding: 14px;
+        }
+        .dashboard-table td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e2da;
+        }
+        .dashboard-table tr:hover {
+            background: #f5f3ed;
+        }
+    </style>
+</head>
+<body>
+    <main class="dashboard-container">
+        <h1 class="dashboard-heading">Admin Dashboard</h1>
+        <p class="dashboard-subtitle">Manage your Cartora store inventory.</p>
+
+        <section class="dashboard-panel">
+            <h2>Product Inventory</h2>
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ product.price }}</td>
+                        <td>{{ product.stock }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No products available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

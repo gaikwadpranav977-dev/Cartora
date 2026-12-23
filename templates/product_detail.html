@@ -1,0 +1,127 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .detail-layout {
+            max-width: 1200px;
+            margin: 65px auto;
+            padding: 0 6%;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 65px;
+            align-items: center;
+        }
+        .detail-image {
+            width: 100%;
+            height: 540px;
+            object-fit: contain; padding: 24px;
+            background: #e9e6de;
+        }
+        .detail-info h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 500;
+            margin: 15px 0;
+        }
+        .detail-price {
+            font-size: 23px;
+            font-weight: 700;
+            margin: 25px 0;
+        }
+        .detail-description {
+            color: #777970;
+            line-height: 1.9;
+            margin: 25px 0;
+        }
+        .stock-status {
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+        @media(max-width:700px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                margin: 35px auto;
+            }
+            .detail-image { height: 360px; }
+            .detail-info h1 { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <a href="/" class="logo">cartora<span>.</span></a>
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#collection">Collection</a>
+    </nav>
+    <div class="header-action">
+        <a href="/admin/">Account</a>
+    </div>
+</header>
+
+<main class="detail-layout">
+    <div>
+        {% if product.image_url %}
+            <img class="detail-image" src="{{ product.image_url }}" alt="{{ product.name }}">
+        {% else %}
+            <img class="detail-image" src="https://placehold.co/800x900/F0EEE7/183D32?text=Cartora" alt="{{ product.name }}">
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <span class="eyebrow">{{ product.category }}</span>
+        <h1>{{ product.name }}</h1>
+        <p class="detail-price">₹{{ product.price }}</p>
+
+        <p class="detail-description">{{ product.description }}</p>
+
+        <p class="stock-status">
+            {% if product.stock > 0 %}
+                In stock: {{ product.stock }} available
+            {% else %}
+                Currently out of stock
+            {% endif %}
+        </p>
+
+        {% if product.stock > 0 %}
+<form method="POST" action="{% url 'add_to_cart' product.pk %}" style="margin-bottom:15px;">
+    {% csrf_token %}
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <label for="product-quantity">Quantity</label>
+        <input
+            id="product-quantity"
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            max="{{ product.stock }}"
+            required
+            style="width:75px;padding:13px;border:1px solid #d8d5cc;background:#fffefa;color:#183d32;"
+        >
+        <button type="submit" class="primary-button">ADD TO BAG</button>
+    </div>
+</form>
+{% else %}
+<p>Currently unavailable.</p>
+{% endif %}
+<a href="/" class="text-link">BACK TO COLLECTION</a>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
+    <p>© 2026 Cartora. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
+
+
+
