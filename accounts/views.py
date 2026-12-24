@@ -1,4 +1,5 @@
 ﻿from django.contrib.auth import login, logout
+from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.shortcuts import render, redirect, get_object_or_404
@@ -6,6 +7,7 @@ from django.views.decorators.http import require_POST
 from shop.models import Product
 from orders.models import Order
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 
 
 def register_view(request):
@@ -51,9 +53,25 @@ def logout_view(request):
 )
 def dashboard(request):
     products = Product.objects.order_by("-created_at")
-    return render(request, "accounts/dashboard.html", {
+    orders = Order.objects.select_related("user").order_by("-created_at")
+
+    context = {
         "products": products,
-    })
+        "total_products": products.count(),
+        "total_stock": sum(product.stock for product in products),
+        "total_orders": orders.count(),
+        "pending_orders": orders.filter(order_status="pending").count(),
+        "processing_orders": orders.filter(
+            order_status__in=["confirmed", "processing"]
+        ).count(),
+        "shipped_orders": orders.filter(order_status="shipped").count(),
+        "delivered_orders": orders.filter(order_status="delivered").count(),
+        "recent_orders": orders[:5],
+        "total_sales": orders.filter(
+            payment_status="paid"
+        ).aggregate(total=Sum("total_amount"))["total"] or 0,
+    }
+    return render(request, "accounts/dashboard.html", context)
 
 
 @login_required(login_url="/accounts/login/")
@@ -87,3 +105,46 @@ def privacy_policy(request):
 
 def terms_conditions(request):
     return render(request, "legal/terms_conditions.html")
+
+
+
+@user_passes_test(
+    lambda user: user.is_active and user.is_superuser,
+    login_url="/accounts/login/"
+)
+def admin_orders(request):
+    orders = Order.objects.select_related("user").order_by("-created_at")
+    return render(request, "accounts/admin_orders.html", {
+        "orders": orders,
+        "status_choices": Order.STATUS_CHOICES,
+        "payment_status_choices": Order.PAYMENT_STATUS_CHOICES,
+    })
+
+
+@user_passes_test(
+    lambda user: user.is_active and user.is_superuser,
+    login_url="/accounts/login/"
+)
+@require_POST
+def update_admin_order(request, pk):
+    order = get_object_or_404(Order, pk=pk)
+
+    order_status = request.POST.get("order_status", "")
+    payment_status = request.POST.get("payment_status", "")
+
+    valid_order_statuses = dict(Order.STATUS_CHOICES)
+    valid_payment_statuses = dict(Order.PAYMENT_STATUS_CHOICES)
+
+    if (
+        order_status not in valid_order_statuses
+        or payment_status not in valid_payment_statuses
+    ):
+        messages.error(request, "Please select valid order and payment statuses.")
+        return redirect("admin_orders")
+
+    order.order_status = order_status
+    order.payment_status = payment_status
+    order.save(update_fields=["order_status", "payment_status"])
+
+    messages.success(request, f"Order #{order.id} updated successfully.")
+    return redirect("admin_orders")

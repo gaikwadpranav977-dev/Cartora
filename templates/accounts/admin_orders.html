@@ -1,0 +1,77 @@
+﻿
+
+<style>
+.admin-orders { max-width:1200px; margin:55px auto; padding:0 5%; color:#263b32; }
+.admin-orders h1 { font-family:Georgia,serif; font-size:38px; margin-bottom:8px; }
+.admin-orders .intro { color:#777; margin-bottom:30px; }
+.orders-table-wrap { overflow-x:auto; background:#fff; border:1px solid #e8e7df; }
+.orders-table { width:100%; border-collapse:collapse; min-width:850px; }
+.orders-table th { background:#263b32; color:#fff; text-align:left; padding:15px 13px; font-size:12px; letter-spacing:.5px; }
+.orders-table td { padding:15px 13px; border-bottom:1px solid #eee; font-size:14px; }
+.orders-table tr:last-child td { border-bottom:0; }
+.orders-table input, .orders-table select { width:100%; padding:9px; border:1px solid #d8d8ce; background:#fff; color:#263b32; }
+.update-btn { margin-top:7px; padding:9px 13px; background:#263b32; color:#fff; border:0; cursor:pointer; }
+.update-btn:hover { background:#405b4d; }
+.order-number { font-weight:bold; color:#263b32; }
+.empty-orders { padding:30px; background:#f5f4ed; text-align:center; }
+.message { padding:12px 15px; margin:12px 0; background:#edf3ed; }
+@media(max-width:650px) { .admin-orders { margin:35px auto; } .admin-orders h1 { font-size:30px; } }
+</style>
+
+<section class="admin-orders">
+    <h1>Order Management</h1>
+    <p class="intro">Review customer orders and manage their delivery and payment status.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="orders-table-wrap">
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>ORDER</th>
+                    <th>CUSTOMER</th>
+                    <th>DATE</th>
+                    <th>AMOUNT</th>
+                    <th>ORDER STATUS</th>
+                    <th>PAYMENT STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="order-number">#{{ order.id }}</td>
+                    <td>{{ order.customer_name|default:order.user.username }}</td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                    <td>₹{{ order.total_amount }}</td>
+                    <td colspan="2">
+                        <form method="POST" action="{% url 'update_admin_order' order.pk %}">
+                            {% csrf_token %}
+                            <label for="order-status-{{ order.id }}">Order status</label>
+                            <select id="order-status-{{ order.id }}" name="order_status">
+                                {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if order.order_status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="payment-status-{{ order.id }}">Payment status</label>
+                            <select id="payment-status-{{ order.id }}" name="payment_status">
+                                {% for value, label in payment_status_choices %}
+                                <option value="{{ value }}" {% if order.payment_status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="update-btn" type="submit">Save Changes</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty-orders">No orders have been placed yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
