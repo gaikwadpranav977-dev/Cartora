@@ -54,8 +54,32 @@
         </section>
 
         <section class="detail-panel">
+            <h2>Customer Information</h2>
+            <div class="detail-grid">
+                <div>
+                    <span class="detail-label">Full Name</span>
+                    <strong class="detail-value">{{ order.customer_name|default:order.user.get_full_name|default:order.user.username }}</strong>
+                </div>
+                <div>
+                    <span class="detail-label">Mobile Number</span>
+                    <strong class="detail-value">{{ order.customer_phone|default:"Not provided" }}</strong>
+                </div>
+                <div>
+                    <span class="detail-label">Email Address</span>
+                    <strong class="detail-value">{{ order.customer_email|default:order.user.email|default:"Not provided" }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="detail-panel">
             <h2>Shipping Address</h2>
             <p>{{ order.shipping_address|linebreaksbr }}</p>
+            {% if order.delivery_instructions %}
+                <div style="margin-top:20px;">
+                    <span class="detail-label">Delivery Instructions</span>
+                    <p class="detail-value">{{ order.delivery_instructions|linebreaksbr }}</p>
+                </div>
+            {% endif %}
         </section>
 
         <section class="detail-panel">
@@ -77,3 +101,4 @@
     </main>
 </body>
 </html>
+

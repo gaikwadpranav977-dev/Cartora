@@ -5,102 +5,189 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout | Cartora</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <style>
         .checkout-container {
-            max-width: 1100px;
-            margin: 60px auto;
+            max-width: 1150px;
+            margin: 55px auto;
             padding: 0 6%;
         }
         .checkout-title {
             font-family: 'Playfair Display', serif;
             font-size: 42px;
             font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .checkout-intro {
+            color: var(--muted);
             margin-bottom: 35px;
+            font-size: 14px;
         }
         .checkout-layout {
             display: grid;
-            grid-template-columns: 1.4fr 0.8fr;
-            gap: 55px;
+            grid-template-columns: 1.4fr .8fr;
+            gap: 35px;
+            align-items: start;
         }
         .checkout-section {
             border: 1px solid var(--line);
-            padding: 28px;
+            padding: 27px;
             background: var(--paper);
             margin-bottom: 22px;
         }
         .checkout-section h2 {
             font-family: 'Playfair Display', serif;
             font-weight: 500;
-            font-size: 25px;
-            margin-bottom: 22px;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .section-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 23px;
+        }
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 16px;
         }
         .checkout-field {
             margin-bottom: 18px;
+            min-width: 0;
+        }
+        .checkout-field.full {
+            grid-column: 1 / -1;
         }
         .checkout-field label {
             display: block;
             margin-bottom: 8px;
             font-size: 13px;
+            font-weight: 600;
         }
+        .checkout-field input,
         .checkout-field textarea {
             width: 100%;
-            min-height: 115px;
             padding: 13px;
             border: 1px solid var(--line);
             background: #fffefa;
+            color: var(--ink, #222);
             font: inherit;
+            font-size: 14px;
+            border-radius: 0;
+            outline: none;
+        }
+        .checkout-field input:focus,
+        .checkout-field textarea:focus {
+            border-color: #183d32;
+        }
+        .checkout-field textarea {
+            min-height: 85px;
             resize: vertical;
+        }
+        .checkout-field input::placeholder,
+        .checkout-field textarea::placeholder {
+            color: #999;
         }
         .payment-option {
             display: flex;
             gap: 12px;
             align-items: center;
-            padding: 16px 0;
+            padding: 17px 0;
             border-bottom: 1px solid var(--line);
             cursor: pointer;
         }
         .payment-option:last-child {
             border-bottom: 0;
         }
+        .payment-option input {
+            accent-color: #183d32;
+            width: 17px;
+            height: 17px;
+        }
+        .payment-option small {
+            color: var(--muted);
+        }
+        .summary-section {
+            position: sticky;
+            top: 25px;
+        }
         .summary-row {
             display: flex;
             justify-content: space-between;
             gap: 15px;
-            padding: 13px 0;
+            padding: 14px 0;
             border-bottom: 1px solid var(--line);
             font-size: 14px;
+        }
+        .summary-row span:first-child {
+            line-height: 1.5;
         }
         .summary-total {
             display: flex;
             justify-content: space-between;
-            padding-top: 22px;
+            padding-top: 23px;
             font-size: 20px;
             font-weight: 700;
         }
         .checkout-submit {
             width: 100%;
             margin-top: 25px;
-            padding: 16px;
+            padding: 17px;
             background: #183d32;
             color: white;
             border: 1px solid #183d32;
             cursor: pointer;
             letter-spacing: 1px;
+            font-size: 13px;
+            font-weight: 600;
         }
         .checkout-submit:hover {
             background: #285746;
         }
+        .checkout-error {
+            padding: 15px 18px;
+            margin-bottom: 22px;
+            background: #f8eeeb;
+            border: 1px solid #dfc2b9;
+            color: #9a5145;
+        }
+        .secure-note {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 16px;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .required-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
         @media(max-width:750px) {
+            .checkout-container {
+                margin: 35px auto;
+            }
             .checkout-layout {
                 grid-template-columns: 1fr;
-                gap: 15px;
+                gap: 5px;
             }
             .checkout-title {
                 font-size: 34px;
             }
             .checkout-section {
                 padding: 20px;
+            }
+            .summary-section {
+                position: static;
+            }
+        }
+        @media(max-width:430px) {
+            .field-grid {
+                grid-template-columns: 1fr;
+            }
+            .checkout-field.full {
+                grid-column: auto;
             }
         }
     </style>
@@ -118,12 +205,11 @@
 <main class="checkout-container">
     <span class="eyebrow">ALMOST YOURS</span>
     <h1 class="checkout-title">Checkout</h1>
+    <p class="checkout-intro">A few details and your order will be ready.</p>
 
-{% if error %}
-    <div style="padding:15px 18px;margin-bottom:22px;background:#f8eeeb;border:1px solid #dfc2b9;color:#9a5145;">
-        {{ error }}
-    </div>
-{% endif %}
+    {% if error %}
+    <div class="checkout-error">{{ error }}</div>
+    {% endif %}
 
     <form method="post">
         {% csrf_token %}
@@ -131,51 +217,119 @@
         <div class="checkout-layout">
             <div>
                 <section class="checkout-section">
-                    <h2>Delivery details</h2>
-                    <p style="margin-bottom:18px;color:var(--muted);font-size:14px;">
-                        Ordering as {{ request.user.username }}
-                    </p>
+                    <h2>Personal information</h2>
+                    <p class="section-description">Your contact details for this order.</p>
 
-                    <div class="checkout-field">
-                        <label for="shipping_address">Full delivery address</label>
-                        <textarea
-                            id="shipping_address"
-                            name="shipping_address"
-                            placeholder="House number, street, area, city, state and PIN code"
-                            required
-                        >{{ shipping_address|default:"" }}</textarea>
+                    <div class="field-grid">
+                        <div class="checkout-field full">
+                            <label for="customer_name">Full name *</label>
+                            <input type="text" id="customer_name" name="customer_name"
+                                   value="{{ customer_name|default:'' }}" placeholder="Enter your full name"
+                                   maxlength="150" autocomplete="name" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customer_phone">Mobile number *</label>
+                            <input type="tel" id="customer_phone" name="customer_phone"
+                                   value="{{ customer_phone|default:'' }}" placeholder="10-digit mobile number"
+                                   inputmode="numeric" pattern="[6-9][0-9]{9}"
+                                   maxlength="10" autocomplete="tel" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="customer_email">Email address *</label>
+                            <input type="email" id="customer_email" name="customer_email"
+                                   value="{{ customer_email|default:'' }}" placeholder="you@example.com"
+                                   maxlength="254" autocomplete="email" required>
+                        </div>
                     </div>
                 </section>
 
                 <section class="checkout-section">
+                    <h2>Delivery address</h2>
+                    <p class="section-description">Where should we deliver your order?</p>
+
+                    <div class="field-grid">
+                        <div class="checkout-field full">
+                            <label for="address_line1">House / Flat number and street *</label>
+                            <input type="text" id="address_line1" name="address_line1"
+                                   value="{{ address_line1|default:'' }}"
+                                   placeholder="Flat 302, Building name, Street"
+                                   maxlength="255" autocomplete="address-line1" required>
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label for="address_line2">Area / Locality</label>
+                            <input type="text" id="address_line2" name="address_line2"
+                                   value="{{ address_line2|default:'' }}"
+                                   placeholder="Area, landmark (optional)"
+                                   maxlength="255" autocomplete="address-line2">
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city"
+                                   value="{{ city|default:'' }}" placeholder="City"
+                                   maxlength="100" autocomplete="address-level2" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="state">State *</label>
+                            <input type="text" id="state" name="state"
+                                   value="{{ state|default:'' }}" placeholder="State"
+                                   maxlength="100" autocomplete="address-level1" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="pincode">PIN code *</label>
+                            <input type="text" id="pincode" name="pincode"
+                                   value="{{ pincode|default:'' }}" placeholder="6-digit PIN code"
+                                   inputmode="numeric" pattern="[0-9]{6}"
+                                   maxlength="6" autocomplete="postal-code" required>
+                        </div>
+
+                        <div class="checkout-field full">
+                            <label for="delivery_instructions">Delivery instructions</label>
+                            <textarea id="delivery_instructions" name="delivery_instructions"
+                                      placeholder="Landmark, preferred delivery notes, etc.">{{ delivery_instructions|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    <p class="required-note">* Required fields</p>
+                </section>
+
+                <section class="checkout-section">
                     <h2>Payment method</h2>
+                    <p class="section-description">Choose how you would like to complete this demo order.</p>
 
                     <label class="payment-option">
-                        <input type="radio" name="payment_method" value="cod" {% if payment_method == "cod" %}checked{% endif %} required>
+                        <input type="radio" name="payment_method" value="cod"
+                               {% if payment_method == "cod" %}checked{% endif %} required>
                         <span>
                             <strong>Cash on Delivery</strong><br>
-                            <small style="color:var(--muted);">Pay when your order arrives.</small>
+                            <small>Pay when your order arrives.</small>
                         </span>
                     </label>
 
                     <label class="payment-option">
-                        <input type="radio" name="payment_method" value="online" {% if payment_method == "online" %}checked{% endif %} required>
+                        <input type="radio" name="payment_method" value="online"
+                               {% if payment_method == "online" %}checked{% endif %} required>
                         <span>
                             <strong>Online Payment</strong><br>
-                            <small style="color:var(--muted);">Demo payment simulation only. No real money will be charged.</small>
+                            <small>Demo payment simulation only. No real money will be charged.</small>
                         </span>
                     </label>
                 </section>
             </div>
 
-            <aside class="checkout-section">
+            <aside class="checkout-section summary-section">
                 <h2>Order summary</h2>
+                <p class="section-description">A final look at your selection.</p>
 
                 {% for item in items %}
-                    <div class="summary-row">
-                        <span>{{ item.product.name }} × {{ item.quantity }}</span>
-                        <strong>₹{{ item.subtotal }}</strong>
-                    </div>
+                <div class="summary-row">
+                    <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                    <strong>₹{{ item.subtotal }}</strong>
+                </div>
                 {% endfor %}
 
                 <div class="summary-total">
@@ -184,11 +338,12 @@
                 </div>
 
                 <button type="submit" class="checkout-submit">
-                    CONTINUE TO PAYMENT
+                    PLACE DEMO ORDER
                 </button>
 
-                <p style="font-size:12px;color:var(--muted);margin-top:15px;text-align:center;">
-                    This is an internship demonstration. No real payment is processed.
+                <p class="secure-note">
+                    This is an internship demonstration.<br>
+                    No real payment is processed.
                 </p>
             </aside>
         </div>
@@ -202,9 +357,3 @@
 
 </body>
 </html>
-
-
-
-
-
-

@@ -19,7 +19,8 @@
         .detail-image {
             width: 100%;
             height: 540px;
-            object-fit: contain; padding: 24px;
+            object-fit: contain;
+            padding: 24px;
             background: #e9e6de;
         }
         .detail-info h1 {
@@ -42,6 +43,84 @@
             font-size: 13px;
             margin-bottom: 25px;
         }
+        .reviews-section {
+            max-width: 1100px;
+            margin: 30px auto 80px;
+            padding: 0 6%;
+        }
+        .reviews-heading {
+            font-family: 'Playfair Display', serif;
+            color: #183b32;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+        .review-summary {
+            color: #777970;
+            margin-bottom: 30px;
+        }
+        .review-card {
+            border-top: 1px solid #dedbd2;
+            padding: 25px 0;
+        }
+        .review-card h3 {
+            color: #183b32;
+            margin: 8px 0;
+            font-size: 17px;
+        }
+        .review-meta {
+            color: #888;
+            font-size: 12px;
+        }
+        .review-stars {
+            color: #b58b42;
+            letter-spacing: 3px;
+            font-size: 19px;
+        }
+        .review-comment {
+            color: #65675f;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+        .review-form {
+            max-width: 650px;
+            margin-top: 35px;
+            padding: 28px;
+            background: #f4f2ec;
+        }
+        .review-form h3 {
+            color: #183b32;
+            margin-bottom: 20px;
+        }
+        .review-form label {
+            display: block;
+            color: #183b32;
+            font-size: 13px;
+            margin: 15px 0 8px;
+        }
+        .review-form input,
+        .review-form select,
+        .review-form textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d8d5cc;
+            background: #fffefa;
+            color: #183b32;
+            font: inherit;
+        }
+        .review-form textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .review-note {
+            color: #777970;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+        .review-submit {
+            margin-top: 20px;
+            border: 0;
+            cursor: pointer;
+        }
         @media(max-width:700px) {
             .detail-layout {
                 grid-template-columns: 1fr;
@@ -50,6 +129,8 @@
             }
             .detail-image { height: 360px; }
             .detail-info h1 { font-size: 36px; }
+            .reviews-heading { font-size: 30px; }
+            .review-form { padding: 20px; }
         }
     </style>
 </head>
@@ -62,7 +143,8 @@
         <a href="/#collection">Collection</a>
     </nav>
     <div class="header-action">
-        <a href="/admin/">Account</a>
+        <a href="/cart/">Your Bag</a>
+        <a href="/accounts/profile/">Account</a>
     </div>
 </header>
 
@@ -79,7 +161,6 @@
         <span class="eyebrow">{{ product.category }}</span>
         <h1>{{ product.name }}</h1>
         <p class="detail-price">₹{{ product.price }}</p>
-
         <p class="detail-description">{{ product.description }}</p>
 
         <p class="stock-status">
@@ -91,29 +172,99 @@
         </p>
 
         {% if product.stock > 0 %}
-<form method="POST" action="{% url 'add_to_cart' product.pk %}" style="margin-bottom:15px;">
-    {% csrf_token %}
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <label for="product-quantity">Quantity</label>
-        <input
-            id="product-quantity"
-            type="number"
-            name="quantity"
-            value="1"
-            min="1"
-            max="{{ product.stock }}"
-            required
-            style="width:75px;padding:13px;border:1px solid #d8d5cc;background:#fffefa;color:#183d32;"
-        >
-        <button type="submit" class="primary-button">ADD TO BAG</button>
-    </div>
-</form>
-{% else %}
-<p>Currently unavailable.</p>
-{% endif %}
-<a href="/" class="text-link">BACK TO COLLECTION</a>
+        <form method="POST" action="{% url 'add_to_cart' product.pk %}" style="margin-bottom:15px;">
+            {% csrf_token %}
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <label for="product-quantity">Quantity</label>
+                <input
+                    id="product-quantity"
+                    type="number"
+                    name="quantity"
+                    value="1"
+                    min="1"
+                    max="{{ product.stock }}"
+                    required
+                    style="width:75px;padding:13px;border:1px solid #d8d5cc;background:#fffefa;color:#183d32;"
+                >
+                <button type="submit" class="primary-button">ADD TO BAG</button>
+            </div>
+        </form>
+        {% else %}
+            <p>Currently unavailable.</p>
+        {% endif %}
+        <a href="/" class="text-link">BACK TO COLLECTION</a>
     </div>
 </main>
+
+<section class="reviews-section">
+    <h2 class="reviews-heading">Customer Reviews</h2>
+
+    <p class="review-summary">
+        {% if review_count > 0 %}
+            <span class="review-stars">
+                ★ {{ average_rating|floatformat:1 }}/5
+            </span>
+            &nbsp; Based on {{ review_count }} review{{ review_count|pluralize }}
+        {% else %}
+            Be the first to review this product.
+        {% endif %}
+    </p>
+
+    {% for review in reviews %}
+        <article class="review-card">
+            <div class="review-stars">
+                {% for star in "12345" %}
+                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </div>
+            <h3>{{ review.title }}</h3>
+            <p class="review-meta">
+                {{ review.user.username }} · {{ review.created_at|date:"d M Y" }} · Verified purchase
+            </p>
+            <p class="review-comment">{{ review.comment|linebreaksbr }}</p>
+        </article>
+    {% empty %}
+        <p class="review-note">No customer reviews yet.</p>
+    {% endfor %}
+
+    {% if can_review %}
+        <form class="review-form" method="POST" action="{% url 'submit_review' product.pk %}">
+            {% csrf_token %}
+            <h3>Write a Review</h3>
+
+            <label for="rating">Your Rating *</label>
+            <select id="rating" name="rating" required>
+                <option value="">Select your rating</option>
+                <option value="5">★★★★★ - Excellent</option>
+                <option value="4">★★★★ - Very Good</option>
+                <option value="3">★★★ - Good</option>
+                <option value="2">★★ - Fair</option>
+                <option value="1">★ - Poor</option>
+            </select>
+
+            <label for="review-title">Review Title *</label>
+            <input id="review-title" name="title" type="text" maxlength="150" required>
+
+            <label for="review-comment">Your Experience *</label>
+            <textarea id="review-comment" name="comment" required></textarea>
+
+            <button class="primary-button review-submit" type="submit">
+                SUBMIT REVIEW
+            </button>
+        </form>
+    {% elif existing_review %}
+        <p class="review-note">You have already submitted a review for this product. Thank you!</p>
+    {% elif user.is_authenticated %}
+        <p class="review-note">
+            You can write a review after your order containing this product has been marked as delivered.
+        </p>
+    {% else %}
+        <p class="review-note">
+            Please <a href="{% url 'login' %}">log in</a> to check your review eligibility.
+            Reviews are available to customers with delivered orders.
+        </p>
+    {% endif %}
+</section>
 
 <footer class="site-footer">
     <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
@@ -122,6 +273,3 @@
 
 </body>
 </html>
-
-
-

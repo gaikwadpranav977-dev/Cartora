@@ -1,6 +1,8 @@
-﻿from django.shortcuts import render, get_object_or_404
-from django.db.models import Q
-from .models import Product
+﻿from django.shortcuts import render, get_object_or_404, redirect
+from django.db.models import Q, Avg
+from django.contrib.auth.decorators import login_required
+from shop.models import Product, ProductReview
+from orders.models import OrderItem
 
 
 def home(request):
@@ -32,4 +34,78 @@ def home(request):
 
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
-    return render(request, "product_detail.html", {"product": product})
+    reviews = product.reviews.select_related("user").all()
+
+    can_review = False
+    existing_review = None
+
+    if request.user.is_authenticated:
+        existing_review = ProductReview.objects.filter(
+            product=product,
+            user=request.user
+        ).first()
+
+        has_delivered_order = OrderItem.objects.filter(
+            order__user=request.user,
+            order__order_status="delivered",
+            product=product
+        ).exists()
+
+        can_review = has_delivered_order and existing_review is None
+
+    return render(request, "product_detail.html", {
+        "product": product,
+        "reviews": reviews,
+        "average_rating": reviews.aggregate(average=Avg("rating"))["average"],
+        "review_count": reviews.count(),
+        "can_review": can_review,
+        "existing_review": existing_review,
+    })
+
+
+@login_required(login_url="/accounts/login/")
+def submit_review(request, pk):
+    if request.method != "POST":
+        return redirect("product_detail", pk=pk)
+
+    product = get_object_or_404(Product, pk=pk)
+
+    has_delivered_order = OrderItem.objects.filter(
+        order__user=request.user,
+        order__order_status="delivered",
+        product=product
+    ).exists()
+
+    if not has_delivered_order:
+        return redirect("product_detail", pk=pk)
+
+    if ProductReview.objects.filter(
+        product=product,
+        user=request.user
+    ).exists():
+        return redirect("product_detail", pk=pk)
+
+    rating = request.POST.get("rating", "")
+    title = request.POST.get("title", "").strip()
+    comment = request.POST.get("comment", "").strip()
+
+    if (
+        not rating.isdigit()
+        or int(rating) not in range(1, 6)
+        or not title
+        or len(title) > 150
+        or not comment
+    ):
+        return redirect("product_detail", pk=pk)
+
+    ProductReview.objects.create(
+        product=product,
+        user=request.user,
+        rating=int(rating),
+        title=title,
+        comment=comment,
+    )
+
+    return redirect("product_detail", pk=pk)
+
+

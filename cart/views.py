@@ -1,4 +1,4 @@
-
+﻿
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from shop.models import Product
@@ -101,27 +101,79 @@ def checkout(request):
     if not items:
         return redirect("cart_detail")
 
+    form_data = {
+        "customer_name": request.user.get_full_name(),
+        "customer_phone": "",
+        "customer_email": request.user.email,
+        "address_line1": "",
+        "address_line2": "",
+        "city": "",
+        "state": "",
+        "pincode": "",
+        "delivery_instructions": "",
+        "payment_method": "",
+    }
+
     if request.method == "POST":
-        shipping_address = request.POST.get("shipping_address", "").strip()
-        payment_method = request.POST.get("payment_method", "")
+        for field in form_data:
+            form_data[field] = request.POST.get(field, "").strip()
 
-        if not shipping_address or len(shipping_address) < 10:
+        customer_name = form_data["customer_name"]
+        customer_phone = form_data["customer_phone"]
+        customer_email = form_data["customer_email"]
+        address_line1 = form_data["address_line1"]
+        address_line2 = form_data["address_line2"]
+        city = form_data["city"]
+        state = form_data["state"]
+        pincode = form_data["pincode"]
+        delivery_instructions = form_data["delivery_instructions"]
+        payment_method = form_data["payment_method"]
+
+        error = None
+
+        if len(customer_name) < 2:
+            error = "Please enter your full name."
+        elif len(customer_phone) != 10 or not customer_phone.isdigit() or customer_phone[0] not in "6789":
+            error = "Please enter a valid 10-digit Indian mobile number."
+        elif not customer_email or "@" not in customer_email:
+            error = "Please enter a valid email address."
+        else:
+            from django.core.validators import validate_email
+            from django.core.exceptions import ValidationError
+
+            try:
+                validate_email(customer_email)
+            except ValidationError:
+                error = "Please enter a valid email address."
+
+        if not error and len(address_line1) < 5:
+            error = "Please enter your house number and street."
+        elif not error and not city:
+            error = "Please enter your city."
+        elif not error and not state:
+            error = "Please enter your state."
+        elif not error and (len(pincode) != 6 or not pincode.isdigit()):
+            error = "Please enter a valid 6-digit PIN code."
+        elif not error and payment_method not in ["cod", "online"]:
+            error = "Please select a valid payment method."
+
+        if error:
             return render(request, "checkout.html", {
                 "items": items,
                 "total": total,
-                "error": "Please enter a complete delivery address.",
-                "shipping_address": shipping_address,
-                "payment_method": payment_method,
+                "error": error,
+                **form_data,
             })
 
-        if payment_method not in ["cod", "online"]:
-            return render(request, "checkout.html", {
-                "items": items,
-                "total": total,
-                "error": "Please select a valid payment method.",
-                "shipping_address": shipping_address,
-                "payment_method": payment_method,
-            })
+        shipping_address = ", ".join(
+            part for part in [
+                address_line1,
+                address_line2,
+                city,
+                state,
+                pincode,
+            ] if part
+        )
 
         with transaction.atomic():
             locked_items = []
@@ -147,6 +199,15 @@ def checkout(request):
                 payment_status="pending",
                 order_status="pending",
                 shipping_address=shipping_address,
+                customer_name=customer_name,
+                customer_phone=customer_phone,
+                customer_email=customer_email,
+                address_line1=address_line1,
+                address_line2=address_line2,
+                city=city,
+                state=state,
+                pincode=pincode,
+                delivery_instructions=delivery_instructions,
             )
 
             for product, quantity in locked_items:
@@ -168,6 +229,7 @@ def checkout(request):
     return render(request, "checkout.html", {
         "items": items,
         "total": total,
+        **form_data,
     })
 
 @login_required(login_url="/accounts/login/")
@@ -253,3 +315,4 @@ def demo_payment(request, pk):
     return render(request, "demo_payment_result.html" if order.payment_status == "paid" else "demo_payment.html", {
         "order": order,
     })
+
