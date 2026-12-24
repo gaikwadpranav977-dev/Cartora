@@ -17,6 +17,19 @@
         .detail-item { display: flex; justify-content: space-between; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e5e2da; }
         .detail-total { display: flex; justify-content: space-between; padding-top: 20px; font-size: 20px; font-weight: bold; color: #183b32; }
         .detail-back { color: #183b32; text-decoration: none; display: inline-block; margin-top: 15px; }
+        .tracking-panel { border:1px solid #dedbd2; background:#fff; padding:25px; margin:22px 0; }
+        .tracking-panel h2 { color:#183b32; font-size:21px; margin-bottom:25px; }
+        .tracking-list { list-style:none; padding:0; margin:0; }
+        .tracking-step { display:flex; align-items:center; gap:15px; position:relative; padding:0 0 25px; color:#999; }
+        .tracking-step:last-child { padding-bottom:0; }
+        .tracking-dot { width:16px; height:16px; min-width:16px; border:2px solid #c9c9c0; border-radius:50%; background:#fff; z-index:1; }
+        .tracking-step.completed { color:#183b32; }
+        .tracking-step.completed .tracking-dot { background:#183b32; border-color:#183b32; }
+        .tracking-step:not(:last-child)::after { content:""; position:absolute; left:7px; top:17px; height:calc(100% - 17px); width:2px; background:#dedbd2; }
+        .tracking-step.completed:not(:last-child)::after { background:#183b32; }
+        .tracking-step strong { display:block; font-size:15px; }
+        .tracking-step small { display:block; margin-top:4px; color:#888; }
+        .cancelled-notice { background:#f8eeee; border-left:3px solid #a34b4b; padding:16px; color:#743b3b; }
         @media(max-width: 600px) {
             .detail-grid { grid-template-columns: 1fr; }
             .detail-title { font-size: 34px; }
@@ -53,6 +66,39 @@
             </div>
         </section>
 
+        <section class="tracking-panel">
+            <h2>Track Your Order</h2>
+
+            {% if order.order_status == "cancelled" %}
+                <div class="cancelled-notice">
+                    <strong>Order Cancelled</strong>
+                    <p>This order has been cancelled.</p>
+                </div>
+            {% else %}
+                <ul class="tracking-list">
+                    <li class="tracking-step completed">
+                        <span class="tracking-dot"></span>
+                        <div><strong>Order Placed</strong><small>Your order has been received.</small></div>
+                    </li>
+                    <li class="tracking-step {% if order.order_status == 'confirmed' or order.order_status == 'processing' or order.order_status == 'shipped' or order.order_status == 'delivered' %}completed{% endif %}">
+                        <span class="tracking-dot"></span>
+                        <div><strong>Confirmed</strong><small>Your order has been confirmed.</small></div>
+                    </li>
+                    <li class="tracking-step {% if order.order_status == 'processing' or order.order_status == 'shipped' or order.order_status == 'delivered' %}completed{% endif %}">
+                        <span class="tracking-dot"></span>
+                        <div><strong>Processing</strong><small>Your order is being prepared.</small></div>
+                    </li>
+                    <li class="tracking-step {% if order.order_status == 'shipped' or order.order_status == 'delivered' %}completed{% endif %}">
+                        <span class="tracking-dot"></span>
+                        <div><strong>Shipped</strong><small>Your order is on its way.</small></div>
+                    </li>
+                    <li class="tracking-step {% if order.order_status == 'delivered' %}completed{% endif %}">
+                        <span class="tracking-dot"></span>
+                        <div><strong>Delivered</strong><small>Your order has been delivered.</small></div>
+                    </li>
+                </ul>
+            {% endif %}
+        </section>
         <section class="detail-panel">
             <h2>Customer Information</h2>
             <div class="detail-grid">
@@ -101,4 +147,6 @@
     </main>
 </body>
 </html>
+
+
 
