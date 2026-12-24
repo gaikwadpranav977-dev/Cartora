@@ -1,0 +1,108 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.id }} | Cartora Admin</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { background:#f7f6f1; color:#263b32; }
+        .detail-container { max-width:1100px; margin:50px auto; padding:0 5%; }
+        .top-line { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:28px; }
+        h1 { font-family:"Playfair Display",Georgia,serif; font-size:38px; margin:0; }
+        .back-link { color:#263b32; border:1px solid #263b32; padding:10px 16px; text-decoration:none; font-size:13px; }
+        .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .panel { background:#fff; border:1px solid #e5e2d9; padding:24px; margin-bottom:20px; }
+        .panel h2 { font-family:Georgia,serif; font-size:23px; margin:0 0 18px; }
+        .info-row { display:flex; justify-content:space-between; gap:15px; padding:11px 0; border-bottom:1px solid #eee; font-size:14px; }
+        .info-row:last-child { border-bottom:0; }
+        .info-label { color:#777; }
+        .info-value { text-align:right; overflow-wrap:anywhere; }
+        .products { width:100%; border-collapse:collapse; }
+        .products th { background:#263b32; color:#fff; padding:13px; text-align:left; font-size:12px; }
+        .products td { padding:13px; border-bottom:1px solid #eee; font-size:14px; }
+        .total-row { text-align:right; font-size:19px; font-weight:bold; padding-top:18px; }
+        .full-width { grid-column:1/-1; }
+        .status { text-transform:capitalize; font-weight:600; }
+        @media(max-width:700px) {
+            .detail-grid { grid-template-columns:1fr; }
+            .full-width { grid-column:auto; }
+            h1 { font-size:30px; }
+            .panel { padding:17px; }
+            .products { min-width:500px; }
+            .table-wrap { overflow-x:auto; }
+        }
+    </style>
+</head>
+<body>
+<main class="detail-container">
+    <div class="top-line">
+        <h1>Order #{{ order.id }}</h1>
+        <a class="back-link" href="{% url 'admin_orders' %}">BACK TO ORDERS</a>
+    </div>
+
+    <div class="detail-grid">
+        <section class="panel">
+            <h2>Customer Information</h2>
+            <div class="info-row"><span class="info-label">Username</span><span class="info-value">{{ order.user.username }}</span></div>
+            <div class="info-row"><span class="info-label">Full Name</span><span class="info-value">{{ order.customer_name|default:"Not provided" }}</span></div>
+            <div class="info-row"><span class="info-label">Mobile</span><span class="info-value">{{ order.customer_phone|default:"Not provided" }}</span></div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value">{{ order.customer_email|default:order.user.email|default:"Not provided" }}</span></div>
+        </section>
+
+        <section class="panel">
+            <h2>Delivery Information</h2>
+            <div class="info-row"><span class="info-label">Address</span><span class="info-value">{{ order.address_line1|default:order.shipping_address }}</span></div>
+            {% if order.address_line2 %}
+            <div class="info-row"><span class="info-label">Area</span><span class="info-value">{{ order.address_line2 }}</span></div>
+            {% endif %}
+            <div class="info-row"><span class="info-label">City</span><span class="info-value">{{ order.city|default:"Not provided" }}</span></div>
+            <div class="info-row"><span class="info-label">State</span><span class="info-value">{{ order.state|default:"Not provided" }}</span></div>
+            <div class="info-row"><span class="info-label">PIN Code</span><span class="info-value">{{ order.pincode|default:"Not provided" }}</span></div>
+            <div class="info-row"><span class="info-label">Instructions</span><span class="info-value">{{ order.delivery_instructions|default:"None"|linebreaksbr }}</span></div>
+        </section>
+
+        <section class="panel">
+            <h2>Order Information</h2>
+            <div class="info-row"><span class="info-label">Order Date</span><span class="info-value">{{ order.created_at|date:"d M Y, h:i A" }}</span></div>
+            <div class="info-row"><span class="info-label">Order Status</span><span class="info-value status">{{ order.get_order_status_display }}</span></div>
+            <div class="info-row"><span class="info-label">Payment Method</span><span class="info-value">{{ order.get_payment_method_display }}</span></div>
+            <div class="info-row"><span class="info-label">Payment Status</span><span class="info-value status">{{ order.get_payment_status_display }}</span></div>
+        </section>
+
+        <section class="panel">
+            <h2>Payment Summary</h2>
+            <div class="info-row"><span class="info-label">Order Number</span><span class="info-value">#{{ order.id }}</span></div>
+            <div class="info-row"><span class="info-label">Payment Method</span><span class="info-value">{{ order.get_payment_method_display }}</span></div>
+            <div class="info-row"><span class="info-label">Payment Status</span><span class="info-value status">{{ order.get_payment_status_display }}</span></div>
+            <div class="total-row">Total: ₹{{ order.total_amount|floatformat:2 }}</div>
+        </section>
+
+        <section class="panel full-width">
+            <h2>Ordered Products</h2>
+            <div class="table-wrap">
+                <table class="products">
+                    <thead>
+                        <tr><th>PRODUCT</th><th>QUANTITY</th><th>UNIT PRICE</th><th>SUBTOTAL</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.price|floatformat:2 }}</td>
+                            <td>₹{{ item.price|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">No products found for this order.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="total-row">Order Total: ₹{{ order.total_amount|floatformat:2 }}</div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

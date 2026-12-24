@@ -148,3 +148,17 @@ def update_admin_order(request, pk):
 
     messages.success(request, f"Order #{order.id} updated successfully.")
     return redirect("admin_orders")
+
+
+@user_passes_test(
+    lambda user: user.is_active and user.is_superuser,
+    login_url="/accounts/login/"
+)
+def admin_order_detail(request, pk):
+    order = get_object_or_404(
+        Order.objects.select_related("user").prefetch_related("items__product"),
+        pk=pk
+    )
+    return render(request, "accounts/admin_order_detail.html", {
+        "order": order,
+    })

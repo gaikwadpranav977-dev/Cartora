@@ -43,7 +43,7 @@
             <tbody>
                 {% for order in orders %}
                 <tr>
-                    <td class="order-number">#{{ order.id }}</td>
+                    <td class="order-number"><a href="{% url 'admin_order_detail' order.pk %}">#{{ order.id }} · View Details</a></td>
                     <td>{{ order.customer_name|default:order.user.username }}</td>
                     <td>{{ order.created_at|date:"d M Y" }}</td>
                     <td>₹{{ order.total_amount }}</td>
@@ -73,5 +73,6 @@
         </table>
     </div>
 </section>
+
 
 
