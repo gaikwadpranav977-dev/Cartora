@@ -9,6 +9,8 @@ from orders.models import OrderItem
 def home(request):
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
+    selected_sort = request.GET.get("sort", "newest")
+    in_stock_only = request.GET.get("in_stock") == "1"
 
     products = Product.objects.all().order_by("-created_at")
 
@@ -21,6 +23,21 @@ def home(request):
     if category:
         products = products.filter(category=category)
 
+    if in_stock_only:
+        products = products.filter(stock__gt=0)
+
+    sort_options = {
+        "newest": "-created_at",
+        "price_low": "price",
+        "price_high": "-price",
+        "name": "name",
+    }
+
+    if selected_sort not in sort_options:
+        selected_sort = "newest"
+
+    products = products.order_by(sort_options[selected_sort])
+
     categories = Product.objects.order_by("category").values_list(
         "category", flat=True
     ).distinct()
@@ -30,6 +47,8 @@ def home(request):
         "categories": categories,
         "query": query,
         "selected_category": category,
+        "selected_sort": selected_sort,
+        "in_stock_only": in_stock_only,
     })
 
 

@@ -79,7 +79,19 @@
         {% endfor %}
     </select>
 
-    <button type="submit" class="primary-button">SEARCH</button>
+    <select name="sort" aria-label="Sort products" style="padding:12px;border:1px solid #e6e3da;background:#fffefa;color:#183d32;">
+        <option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest first</option>
+        <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
+        <option value="name" {% if selected_sort == "name" %}selected{% endif %}>Name: A to Z</option>
+    </select>
+
+    <label style="display:flex;align-items:center;gap:7px;color:#183d32;">
+        <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %}>
+        In stock only
+    </label>
+
+    <button type="submit" class="primary-button">APPLY FILTERS</button>
     <a href="/#collection" style="align-self:center;color:#183d32;">Clear filters</a>
 </form>
         <div class="product-grid">
