@@ -1,7 +1,8 @@
 ﻿from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q, Avg
 from django.contrib.auth.decorators import login_required
-from shop.models import Product, ProductReview
+from django.views.decorators.http import require_POST
+from shop.models import Product, ProductReview, WishlistItem
 from orders.models import OrderItem
 
 
@@ -109,3 +110,24 @@ def submit_review(request, pk):
     return redirect("product_detail", pk=pk)
 
 
+
+
+@login_required(login_url="/accounts/login/")
+def wishlist_view(request):
+    items = WishlistItem.objects.filter(user=request.user).select_related("product")
+    return render(request, "wishlist.html", {"wishlist_items": items})
+
+
+@login_required(login_url="/accounts/login/")
+@require_POST
+def add_to_wishlist(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    WishlistItem.objects.get_or_create(user=request.user, product=product)
+    return redirect("wishlist")
+
+
+@login_required(login_url="/accounts/login/")
+@require_POST
+def remove_from_wishlist(request, pk):
+    WishlistItem.objects.filter(user=request.user, product_id=pk).delete()
+    return redirect("wishlist")

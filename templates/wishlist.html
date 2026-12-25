@@ -1,0 +1,52 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | Cartora</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { background:#f8f7f2; color:#263b32; }
+        .wishlist-page { max-width:1100px; margin:65px auto; padding:0 6%; }
+        .wishlist-page h1 { font-family:Georgia,serif; font-size:42px; font-weight:400; }
+        .wishlist-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:25px; margin-top:35px; }
+        .wishlist-card { background:#fff; padding:18px; border:1px solid #e8e6dd; }
+        .wishlist-card img { width:100%; height:190px; object-fit:contain; background:#f1f0e9; }
+        .wishlist-card h3 { font-size:17px; font-weight:500; }
+        .wishlist-card a { color:inherit; text-decoration:none; }
+        .wishlist-price { font-weight:600; }
+        .wishlist-remove { background:none; border:1px solid #294b3c; color:#294b3c; padding:10px 15px; cursor:pointer; margin-top:12px; }
+        .wishlist-empty { margin-top:35px; color:#777; }
+    </style>
+</head>
+<body>
+    <main class="wishlist-page">
+        <a href="{% url 'home' %}" style="color:inherit;text-decoration:none;">← Continue shopping</a>
+        <h1>My Wishlist</h1>
+        <p>Your saved products, all in one place.</p>
+
+        {% if wishlist_items %}
+        <div class="wishlist-grid">
+            {% for item in wishlist_items %}
+            <article class="wishlist-card">
+                <a href="{% url 'product_detail' item.product.pk %}">
+                    {% if item.product.image_url %}
+                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                    {% endif %}
+                    <h3>{{ item.product.name }}</h3>
+                </a>
+                <p class="wishlist-price">₹{{ item.product.price }}</p>
+                <form method="post" action="{% url 'remove_from_wishlist' item.product.pk %}">
+                    {% csrf_token %}
+                    <button class="wishlist-remove" type="submit">REMOVE</button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="wishlist-empty">Your wishlist is empty. Save products you love and find them here.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

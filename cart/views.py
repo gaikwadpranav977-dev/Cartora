@@ -1,9 +1,64 @@
-﻿
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from shop.models import Product
-from orders.models import Order, OrderItem
 from django.db import transaction
+from django.utils import timezone
+
+from shop.models import Product
+from orders.models import Order, OrderItem, Coupon
+
+
+def calculate_coupon(code, subtotal, lock=False):
+    """Return (coupon, discount, error) after validating a coupon."""
+    if not code:
+        return None, Decimal("0.00"), None
+
+    coupons = Coupon.objects
+    if lock:
+        coupons = coupons.select_for_update()
+
+    coupon = coupons.filter(code__iexact=code.strip()).first()
+
+    if not coupon:
+        return None, Decimal("0.00"), "This coupon code is not valid."
+
+    now = timezone.now()
+
+    if not coupon.active:
+        return None, Decimal("0.00"), "This coupon is currently inactive."
+
+    if now < coupon.valid_from:
+        return None, Decimal("0.00"), "This coupon is not active yet."
+
+    if now > coupon.valid_until:
+        return None, Decimal("0.00"), "This coupon has expired."
+
+    if coupon.usage_limit is not None and coupon.used_count >= coupon.usage_limit:
+        return None, Decimal("0.00"), "This coupon has reached its usage limit."
+
+    if subtotal < coupon.minimum_order:
+        return None, Decimal("0.00"), (
+            f"Minimum order value for this coupon is ₹{coupon.minimum_order}."
+        )
+
+    if coupon.discount_value <= 0:
+        return None, Decimal("0.00"), "This coupon has an invalid discount."
+
+    if coupon.discount_type == "percent":
+        if coupon.discount_value > 100:
+            return None, Decimal("0.00"), "This coupon has an invalid discount."
+        discount = subtotal * coupon.discount_value / Decimal("100")
+    elif coupon.discount_type == "fixed":
+        discount = coupon.discount_value
+    else:
+        return None, Decimal("0.00"), "This coupon has an invalid discount."
+
+    discount = min(discount, subtotal).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+    return coupon, discount, None
 
 
 def add_to_cart(request, pk):
@@ -29,24 +84,83 @@ def add_to_cart(request, pk):
 def cart_detail(request):
     cart = request.session.get("cart", {})
     items = []
-    total = 0
+    subtotal = Decimal("0.00")
 
     for product_id, quantity in cart.items():
         product = Product.objects.filter(pk=product_id).first()
 
-        if product:
-            subtotal = product.price * quantity
-            total += subtotal
+        if product and isinstance(quantity, int) and quantity > 0:
+            item_subtotal = product.price * quantity
+            subtotal += item_subtotal
             items.append({
                 "product": product,
                 "quantity": quantity,
-                "subtotal": subtotal,
+                "subtotal": item_subtotal,
             })
+
+    coupon_code = request.session.get("coupon_code", "")
+    coupon, discount, coupon_error = calculate_coupon(coupon_code, subtotal)
+
+    if coupon_error:
+        request.session.pop("coupon_code", None)
+        coupon_code = ""
+        discount = Decimal("0.00")
+
+    total = subtotal - discount
 
     return render(request, "cart.html", {
         "items": items,
+        "subtotal": subtotal,
+        "discount": discount,
         "total": total,
+        "coupon_code": coupon_code,
+        "coupon_error": coupon_error,
+        "coupon_applied": bool(coupon and not coupon_error),
+        "coupon_message": request.session.pop("coupon_message", ""),
+        "coupon_message_type": request.session.pop("coupon_message_type", ""),
     })
+
+
+def apply_coupon(request):
+    if request.method == "POST":
+        code = request.POST.get("coupon_code", "").strip().upper()
+
+        if not code:
+            request.session.pop("coupon_code", None)
+            request.session["coupon_message"] = "Please enter a coupon code."
+            request.session["coupon_message_type"] = "error"
+            return redirect("cart_detail")
+
+        cart = request.session.get("cart", {})
+        subtotal = Decimal("0.00")
+
+        for product_id, quantity in cart.items():
+            product = Product.objects.filter(pk=product_id).first()
+            if product and isinstance(quantity, int) and quantity > 0:
+                subtotal += product.price * quantity
+
+        coupon, discount, error = calculate_coupon(code, subtotal)
+
+        if error:
+            request.session["coupon_message"] = error
+            request.session["coupon_message_type"] = "error"
+        else:
+            request.session["coupon_code"] = coupon.code
+            request.session["coupon_message"] = (
+                f"Coupon {coupon.code} applied. You save ₹{discount}."
+            )
+            request.session["coupon_message_type"] = "success"
+
+    return redirect("cart_detail")
+
+
+def remove_coupon(request):
+    if request.method == "POST":
+        request.session.pop("coupon_code", None)
+        request.session["coupon_message"] = "Coupon removed."
+        request.session["coupon_message_type"] = "success"
+
+    return redirect("cart_detail")
 
 
 def update_cart(request, pk):
@@ -59,10 +173,8 @@ def update_cart(request, pk):
         if product_id in cart:
             if action == "increase" and cart[product_id] < product.stock:
                 cart[product_id] += 1
-
             elif action == "decrease":
                 cart[product_id] -= 1
-
                 if cart[product_id] <= 0:
                     del cart[product_id]
 
@@ -84,22 +196,32 @@ def remove_from_cart(request, pk):
 def checkout(request):
     cart = request.session.get("cart", {})
     items = []
-    total = 0
+    subtotal = Decimal("0.00")
 
     for product_id, quantity in cart.items():
         product = Product.objects.filter(pk=product_id).first()
 
         if product and isinstance(quantity, int) and quantity > 0:
-            subtotal = product.price * quantity
-            total += subtotal
+            item_subtotal = product.price * quantity
+            subtotal += item_subtotal
             items.append({
                 "product": product,
                 "quantity": quantity,
-                "subtotal": subtotal,
+                "subtotal": item_subtotal,
             })
 
     if not items:
         return redirect("cart_detail")
+
+    coupon_code = request.session.get("coupon_code", "")
+    coupon, discount, coupon_error = calculate_coupon(coupon_code, subtotal)
+
+    if coupon_error:
+        request.session.pop("coupon_code", None)
+        coupon_code = ""
+        discount = Decimal("0.00")
+
+    total = subtotal - discount
 
     form_data = {
         "customer_name": request.user.get_full_name(),
@@ -160,7 +282,10 @@ def checkout(request):
         if error:
             return render(request, "checkout.html", {
                 "items": items,
+                "subtotal": subtotal,
+                "discount": discount,
                 "total": total,
+                "coupon_code": coupon_code,
                 "error": error,
                 **form_data,
             })
@@ -177,7 +302,7 @@ def checkout(request):
 
         with transaction.atomic():
             locked_items = []
-            verified_total = 0
+            verified_subtotal = Decimal("0.00")
 
             for product_id, quantity in cart.items():
                 try:
@@ -188,9 +313,35 @@ def checkout(request):
                 if not isinstance(quantity, int) or quantity <= 0 or quantity > product.stock:
                     return redirect("cart_detail")
 
-                subtotal = product.price * quantity
-                verified_total += subtotal
+                item_subtotal = product.price * quantity
+                verified_subtotal += item_subtotal
                 locked_items.append((product, quantity))
+
+            locked_coupon = None
+            verified_discount = Decimal("0.00")
+            current_coupon_code = request.session.get("coupon_code", "")
+
+            if current_coupon_code:
+                locked_coupon, verified_discount, coupon_error = calculate_coupon(
+                    current_coupon_code, verified_subtotal, lock=True
+                )
+
+                if coupon_error:
+                    return render(request, "checkout.html", {
+                        "items": items,
+                        "subtotal": verified_subtotal,
+                        "discount": Decimal("0.00"),
+                        "total": verified_subtotal,
+                        "coupon_code": "",
+                        "error": (
+                            "Your coupon is no longer valid: "
+                            + coupon_error
+                            + " Please return to your bag and review your order."
+                        ),
+                        **form_data,
+                    })
+
+            verified_total = verified_subtotal - verified_discount
 
             order = Order.objects.create(
                 user=request.user,
@@ -208,6 +359,8 @@ def checkout(request):
                 state=state,
                 pincode=pincode,
                 delivery_instructions=delivery_instructions,
+                coupon_code=locked_coupon.code if locked_coupon else "",
+                discount_amount=verified_discount,
             )
 
             for product, quantity in locked_items:
@@ -220,7 +373,12 @@ def checkout(request):
                 product.stock -= quantity
                 product.save(update_fields=["stock"])
 
+            if locked_coupon:
+                locked_coupon.used_count += 1
+                locked_coupon.save(update_fields=["used_count"])
+
         request.session["cart"] = {}
+        request.session.pop("coupon_code", None)
 
         return render(request, "order_success.html", {
             "order": order,
@@ -228,9 +386,13 @@ def checkout(request):
 
     return render(request, "checkout.html", {
         "items": items,
+        "subtotal": subtotal,
+        "discount": discount,
         "total": total,
+        "coupon_code": coupon_code,
         **form_data,
     })
+
 
 @login_required(login_url="/accounts/login/")
 def demo_payment(request, pk):
@@ -315,4 +477,3 @@ def demo_payment(request, pk):
     return render(request, "demo_payment_result.html" if order.payment_status == "paid" else "demo_payment.html", {
         "order": order,
     })
-

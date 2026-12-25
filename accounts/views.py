@@ -1,4 +1,4 @@
-﻿from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
@@ -95,6 +95,23 @@ def order_detail(request, pk):
 
 @login_required(login_url="/accounts/login/")
 def profile(request):
+    if request.method == "POST":
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+        email = request.POST.get("email", "").strip()
+
+        if len(first_name) > 150 or len(last_name) > 150:
+            messages.error(request, "Names cannot exceed 150 characters.")
+        elif len(email) > 254 or ("@" not in email and email):
+            messages.error(request, "Please enter a valid email address.")
+        else:
+            request.user.first_name = first_name
+            request.user.last_name = last_name
+            request.user.email = email
+            request.user.save(update_fields=["first_name", "last_name", "email"])
+            messages.success(request, "Your profile has been updated successfully.")
+            return redirect("profile")
+
     return render(request, "accounts/profile.html", {
         "profile_user": request.user,
     })

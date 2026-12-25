@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -143,6 +143,7 @@
         <a href="/#collection">Collection</a>
     </nav>
     <div class="header-action">
+        <a href="/wishlist/">Wishlist</a>
         <a href="/cart/">Your Bag</a>
         <a href="/accounts/profile/">Account</a>
     </div>
@@ -171,6 +172,10 @@
             {% endif %}
         </p>
 
+        <form method="POST" action="{% url 'add_to_wishlist' product.pk %}" style="margin:0 0 18px;">
+            {% csrf_token %}
+            <button type="submit" class="text-link" style="background:none;border:0;cursor:pointer;padding:0;">SAVE TO WISHLIST</button>
+        </form>
         {% if product.stock > 0 %}
         <form method="POST" action="{% url 'add_to_cart' product.pk %}" style="margin-bottom:15px;">
             {% csrf_token %}

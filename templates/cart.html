@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -49,6 +49,54 @@
             margin-top: 35px;
             font-size: 21px;
             font-weight: 700;
+        }
+
+        .coupon-panel {
+            margin-top: 30px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .coupon-panel h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 23px;
+            margin-bottom: 8px;
+        }
+        .coupon-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .coupon-form input {
+            flex: 1;
+            min-width: 180px;
+            padding: 13px;
+            border: 1px solid var(--line);
+            background: #fffefa;
+            font: inherit;
+        }
+        .coupon-button {
+            padding: 13px 22px;
+            border: 1px solid #183d32;
+            background: #183d32;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .coupon-message {
+            margin-top: 14px;
+            font-size: 13px;
+        }
+        .coupon-success { color: #286044; }
+        .coupon-error { color: #a34e42; }
+        .discount-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 13px;
+            font-size: 15px;
         }
         .empty-cart {
             padding: 55px 20px;
@@ -119,8 +167,52 @@
             </div>
         {% endfor %}
 
+        <section class="coupon-panel">
+            <h2>Have a coupon code?</h2>
+            <p class="cart-muted">Apply an available discount to your order.</p>
+
+            {% if coupon_message %}
+                <p class="coupon-message {% if coupon_message_type == 'success' %}coupon-success{% else %}coupon-error{% endif %}">
+                    {{ coupon_message }}
+                </p>
+            {% endif %}
+
+            {% if coupon_error %}
+                <p class="coupon-message coupon-error">{{ coupon_error }}</p>
+            {% endif %}
+
+            {% if coupon_applied %}
+                <p class="coupon-message coupon-success">
+                    Coupon <strong>{{ coupon_code }}</strong> is applied.
+                </p>
+                <form method="post" action="{% url 'remove_coupon' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="coupon-button" style="margin-top:12px;">REMOVE COUPON</button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'apply_coupon' %}" class="coupon-form">
+                    {% csrf_token %}
+                    <input type="text" name="coupon_code" placeholder="Enter coupon code" maxlength="40" required>
+                    <button type="submit" class="coupon-button">APPLY COUPON</button>
+                </form>
+            {% endif %}
+        </section>
+
         <div class="cart-total">
-            Total: ₹{{ total }}
+            <div class="discount-row">
+                <span>Subtotal</span>
+                <span>₹{{ subtotal }}</span>
+            </div>
+            {% if discount > 0 %}
+            <div class="discount-row coupon-success">
+                <span>Discount</span>
+                <span>- ₹{{ discount }}</span>
+            </div>
+            {% endif %}
+            <div class="discount-row" style="font-size:21px;font-weight:700;margin-top:18px;">
+                <span>Total</span>
+                <span>₹{{ total }}</span>
+            </div>
         </div>
 
        <div style="display:flex;justify-content:flex-end;gap:15px;margin-top:25px;flex-wrap:wrap;">

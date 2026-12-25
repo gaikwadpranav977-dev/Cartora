@@ -1,4 +1,5 @@
 ﻿from django.db import models
+from django.conf import settings
 from django.contrib.auth.models import User
 from shop.models import Product
 
@@ -40,6 +41,8 @@ class Order(models.Model):
     state = models.CharField(max_length=100, blank=True, default="")
     pincode = models.CharField(max_length=6, blank=True, default="")
     delivery_instructions = models.TextField(blank=True, default="")
+    coupon_code = models.CharField(max_length=40, blank=True, default="")
+    discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     razorpay_order_id = models.CharField(max_length=100, blank=True)
     razorpay_payment_id = models.CharField(max_length=100, blank=True)
@@ -58,4 +61,37 @@ class OrderItem(models.Model):
     def __str__(self):
         return f"{self.product.name} x {self.quantity}"
 
+
+class Coupon(models.Model):
+    DISCOUNT_CHOICES = [
+        ("percent", "Percentage"),
+        ("fixed", "Fixed amount"),
+    ]
+
+    code = models.CharField(max_length=40, unique=True)
+    discount_type = models.CharField(max_length=10, choices=DISCOUNT_CHOICES, default="percent")
+    discount_value = models.DecimalField(max_digits=10, decimal_places=2)
+    minimum_order = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    active = models.BooleanField(default=True)
+    valid_from = models.DateTimeField()
+    valid_until = models.DateTimeField()
+    usage_limit = models.PositiveIntegerField(null=True, blank=True)
+    used_count = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return self.code
+
+
+class OrderNotification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="order_notifications")
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="notifications")
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Notification for order #{self.order_id}"
 
