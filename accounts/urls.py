@@ -1,7 +1,11 @@
-﻿from django.urls import path
+from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("my-account/", views.customer_dashboard, name="customer_dashboard"),
+    path("addresses/", views.address_book, name="address_book"),
+    path("notifications/", views.customer_notifications, name="customer_notifications"),
+    path("profile/photo/", views.update_profile_photo, name="update_profile_photo"),
     path("register/", views.register_view, name="register"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
@@ -14,10 +18,5 @@ urlpatterns = [
     path("terms/", views.terms_conditions, name="terms_conditions"),
     path("orders/", views.order_history, name="order_history"),
     path("orders/<int:pk>/", views.order_detail, name="order_detail"),
+    path("orders/<int:pk>/invoice/", views.download_invoice, name="download_invoice"),
 ]
-
-
-
-
-
-

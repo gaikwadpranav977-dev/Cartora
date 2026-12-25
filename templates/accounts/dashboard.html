@@ -28,7 +28,15 @@
         .status { text-transform: capitalize; color: #183b32; font-weight: 600; }
         .empty-row { text-align: center; color: #888; padding: 25px !important; }
         .section-heading { color: #183b32; font-family: "Playfair Display", serif; font-size: 30px; margin: 35px 0 18px; }
+        .analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-bottom:25px; }
+        .analytics-card { background:white; border:1px solid #e4e1d8; padding:24px; min-width:0; }
+        .analytics-card h3 { color:#183b32; font-family:"Playfair Display",serif; font-size:22px; margin:0 0 18px; }
+        .analytics-table { width:100%; border-collapse:collapse; text-align:left; }
+        .analytics-table th { color:#777; font-size:11px; text-transform:uppercase; letter-spacing:.6px; padding:11px 8px; border-bottom:1px solid #e4e1d8; }
+        .analytics-table td { padding:12px 8px; border-bottom:1px solid #eeeae2; font-size:13px; color:#444; }
+        .analytics-empty { color:#888; padding:15px 8px !important; }
         @media(max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media(max-width: 650px) { .analytics-grid { grid-template-columns:1fr; } }
         @media(max-width: 520px) {
             .dashboard-container { margin: 35px auto; }
             .dashboard-heading { font-size: 34px; }
@@ -77,6 +85,19 @@
 
         <section class="stats-grid">
             <div class="stat-card">
+                <div class="stat-label">Registered Customers</div>
+                <div class="stat-value">{{ total_customers }}</div>
+                <div class="stat-note">Customer accounts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Low Stock Products</div>
+                <div class="stat-value">{{ low_stock_count }}</div>
+                <div class="stat-note">Five units or fewer</div>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
                 <div class="stat-label">Pending Orders</div>
                 <div class="stat-value">{{ pending_orders }}</div>
             </div>
@@ -91,6 +112,61 @@
             <div class="stat-card">
                 <div class="stat-label">Delivered Orders</div>
                 <div class="stat-value">{{ delivered_orders }}</div>
+            </div>
+        </section>
+
+        <h2 class="section-heading">Store Analytics</h2>
+        <section class="analytics-grid">
+            <div class="analytics-card">
+                <h3>Monthly Paid Sales</h3>
+                <table class="analytics-table">
+                    <thead><tr><th>Month</th><th>Paid Orders</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for sale in monthly_sales %}
+                        <tr>
+                            <td>{{ sale.month|date:"M Y" }}</td>
+                            <td>{{ sale.order_count }}</td>
+                            <td>₹{{ sale.revenue|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="analytics-empty">No paid sales in the last six months.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="analytics-card">
+                <h3>Top-Selling Products</h3>
+                <table class="analytics-table">
+                    <thead><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for item in top_products %}
+                        <tr>
+                            <td>{{ item.product__name }}</td>
+                            <td>{{ item.units_sold }}</td>
+                            <td>₹{{ item.revenue|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="analytics-empty">No sales data available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="analytics-card">
+                <h3>Low Stock Alert</h3>
+                <table class="analytics-table">
+                    <thead><tr><th>Product</th><th>Category</th><th>Stock</th></tr></thead>
+                    <tbody>
+                        {% for product in low_stock_products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>{{ product.stock }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="analytics-empty">No low-stock products.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </section>
 

@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from shop.models import Product
 from orders.models import Order, OrderItem, Coupon
+from accounts.models import CustomerAddress
 
 
 def calculate_coupon(code, subtotal, lock=False):
@@ -223,6 +224,9 @@ def checkout(request):
 
     total = subtotal - discount
 
+    saved_addresses = CustomerAddress.objects.filter(user=request.user)
+    selected_address_id = ""
+
     form_data = {
         "customer_name": request.user.get_full_name(),
         "customer_phone": "",
@@ -236,9 +240,51 @@ def checkout(request):
         "payment_method": "",
     }
 
+    if request.method != "POST":
+        default_address = saved_addresses.filter(is_default=True).first()
+        if default_address:
+            form_data.update({
+                "customer_name": default_address.full_name,
+                "customer_phone": default_address.phone,
+                "address_line1": default_address.address_line1,
+                "address_line2": default_address.address_line2,
+                "city": default_address.city,
+                "state": default_address.state,
+                "pincode": default_address.pincode,
+            })
+            selected_address_id = str(default_address.pk)
+
     if request.method == "POST":
         for field in form_data:
             form_data[field] = request.POST.get(field, "").strip()
+
+        selected_address_id = request.POST.get("saved_address_id", "").strip()
+
+        if selected_address_id:
+            selected_address = saved_addresses.filter(pk=selected_address_id).first()
+
+            if not selected_address:
+                return render(request, "checkout.html", {
+                    "items": items,
+                    "subtotal": subtotal,
+                    "discount": discount,
+                    "total": total,
+                    "coupon_code": coupon_code,
+                    "saved_addresses": saved_addresses,
+                    "selected_address_id": selected_address_id,
+                    "error": "That saved address is not available in your account.",
+                    **form_data,
+                })
+
+            form_data.update({
+                "customer_name": selected_address.full_name,
+                "customer_phone": selected_address.phone,
+                "address_line1": selected_address.address_line1,
+                "address_line2": selected_address.address_line2,
+                "city": selected_address.city,
+                "state": selected_address.state,
+                "pincode": selected_address.pincode,
+            })
 
         customer_name = form_data["customer_name"]
         customer_phone = form_data["customer_phone"]
@@ -286,6 +332,8 @@ def checkout(request):
                 "discount": discount,
                 "total": total,
                 "coupon_code": coupon_code,
+                "saved_addresses": saved_addresses,
+                "selected_address_id": selected_address_id,
                 "error": error,
                 **form_data,
             })
@@ -333,6 +381,8 @@ def checkout(request):
                         "discount": Decimal("0.00"),
                         "total": verified_subtotal,
                         "coupon_code": "",
+                        "saved_addresses": saved_addresses,
+                        "selected_address_id": selected_address_id,
                         "error": (
                             "Your coupon is no longer valid: "
                             + coupon_error
@@ -390,6 +440,8 @@ def checkout(request):
         "discount": discount,
         "total": total,
         "coupon_code": coupon_code,
+        "saved_addresses": saved_addresses,
+        "selected_address_id": selected_address_id,
         **form_data,
     })
 

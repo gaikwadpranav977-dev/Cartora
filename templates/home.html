@@ -20,6 +20,15 @@
     </nav>
     <div class="header-action">
         {% if user.is_authenticated %}
+    <a href="{% url 'customer_dashboard' %}">My Account</a>
+    <a href="{% url 'customer_notifications' %}">Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+    {% if user_profile and user_profile.photo %}
+        <a href="{% url 'profile' %}" title="Your profile" style="display:inline-flex;align-items:center;">
+            <img src="{{ user_profile.photo.url }}" alt="Your profile photo" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid #d8d5cc;">
+        </a>
+    {% else %}
+        <a href="{% url 'profile' %}">Profile</a>
+    {% endif %}
     <form method="post" action="{% url 'logout' %}" style="margin:0;">
         {% csrf_token %}
         <button type="submit" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;">Log out</button>
@@ -32,7 +41,16 @@
     <a href="{% url 'register' %}">Create account</a>
 {% endif %}
         <a href="/cart/">Your Bag</a>
-        {% if user.is_authenticated %}<a href="{% url 'wishlist' %}">Wishlist</a>{% endif %}
+        {% if user.is_authenticated %}
+    <a href="{% url 'customer_dashboard' %}">My Account</a>
+    <a href="{% url 'customer_notifications' %}">Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+    {% if user_profile and user_profile.photo %}
+        <a href="{% url 'profile' %}" title="Your profile" style="display:inline-flex;align-items:center;">
+            <img src="{{ user_profile.photo.url }}" alt="Your profile photo" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid #d8d5cc;">
+        </a>
+    {% else %}
+        <a href="{% url 'profile' %}">Profile</a>
+    {% endif %}<a href="{% url 'wishlist' %}">Wishlist</a>{% endif %}
         <a href="#collection">Explore</a>
     </div>
 </header>
@@ -107,7 +125,7 @@
                     <div class="product-info">
                         <span class="product-category">{{ product.category }}</span>
                         <h3>{{ product.name }}</h3>
-                        <p class="product-price">₹{{ product.price }}</p>
+                        <p class="product-price">â‚¹{{ product.price }}</p>
 {% if product.stock > 0 %}
     <span class="stock-status in-stock">In stock</span>
 {% else %}
@@ -146,7 +164,7 @@
                     <div class="product-info">
                         <span class="product-category">{{ product.category }}</span>
                         <h3>{{ product.name }}</h3>
-                        <p class="product-price">₹{{ product.price }}</p>
+                        <p class="product-price">â‚¹{{ product.price }}</p>
                     </div>
                 </a>
             {% endfor %}
@@ -168,7 +186,7 @@
 
 <footer class="site-footer">
     <a href="/" class="logo" style="color:#f6f4ee;">cartora<span>.</span></a>
-    <p>© 2026 Cartora. All rights reserved.</p>
+    <p>Â© 2026 Cartora. All rights reserved.</p>
     <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:14px;">
         <a href="{% url 'privacy_policy' %}" style="color:#f6f4ee;text-decoration:none;">Privacy Policy</a>
         <a href="{% url 'terms_conditions' %}" style="color:#f6f4ee;text-decoration:none;">Terms &amp; Conditions</a>

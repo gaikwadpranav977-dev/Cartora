@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Address Book | Cartora</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#243b32;font-family:Arial,sans-serif}
+header{padding:22px 6%;background:white;border-bottom:1px solid #e4e0d6;display:flex;justify-content:space-between}
+a{color:#244b3d;text-decoration:none}.wrap{max-width:1000px;margin:45px auto;padding:0 22px}
+h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:40px}
+.panel{background:white;border:1px solid #e5e1d8;padding:25px;margin:20px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;margin-bottom:7px;color:#555}
+input{width:100%;padding:12px;border:1px solid #d8d5cc;margin-bottom:14px;font:inherit}
+button,.btn{background:#244b3d;color:white;border:0;padding:12px 18px;cursor:pointer}
+.secondary{background:white;color:#244b3d;border:1px solid #244b3d}
+.muted{color:#777}.msg{background:#eaf1eb;padding:12px;margin:10px 0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:33px}}
+</style>
+</head>
+<body>
+<header><a href="/" style="font:27px Georgia">cartora.</a><a href="{% url 'customer_dashboard' %}">My Account</a></header>
+<main class="wrap">
+<p class="muted">DELIVERY DETAILS</p><h1>Address Book</h1>
+<p class="muted">Save addresses for a faster checkout.</p>
+{% if messages %}{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}{% endif %}
+<section class="panel">
+<h2>{% if edit_address %}Edit address{% else %}Add a new address{% endif %}</h2>
+<form method="post">{% csrf_token %}
+<input type="hidden" name="action" value="save">
+{% if edit_address %}<input type="hidden" name="address_id" value="{{ edit_address.pk }}">{% endif %}
+<div class="grid">
+<div><label>Address label</label><input name="label" maxlength="50" value="{{ edit_address.label|default:'Home' }}" placeholder="Home, Work"></div>
+<div><label>Full name *</label><input name="full_name" maxlength="150" required value="{{ edit_address.full_name|default:'' }}"></div>
+<div><label>Mobile number *</label><input name="phone" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required value="{{ edit_address.phone|default:'' }}"></div>
+<div><label>House / Flat and street *</label><input name="address_line1" maxlength="255" required value="{{ edit_address.address_line1|default:'' }}"></div>
+<div><label>Area / Locality</label><input name="address_line2" maxlength="255" value="{{ edit_address.address_line2|default:'' }}"></div>
+<div><label>City *</label><input name="city" maxlength="100" required value="{{ edit_address.city|default:'' }}"></div>
+<div><label>State *</label><input name="state" maxlength="100" required value="{{ edit_address.state|default:'' }}"></div>
+<div><label>PIN code *</label><input name="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required value="{{ edit_address.pincode|default:'' }}"></div>
+</div>
+<label><input type="checkbox" name="is_default" style="width:auto" {% if edit_address.is_default %}checked{% endif %}> Set as default address</label>
+<button type="submit">Save address</button>
+{% if edit_address %} <a class="btn secondary" href="{% url 'address_book' %}">Cancel</a>{% endif %}
+</form>
+</section>
+<h2>Saved addresses</h2>
+{% for address in addresses %}
+<section class="panel">
+<strong>{{ address.label }}{% if address.is_default %} · Default{% endif %}</strong>
+<p>{{ address.full_name }} · {{ address.phone }}</p>
+<p>{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}<br>{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+<a href="?edit={{ address.pk }}">Edit</a>
+{% if not address.is_default %}
+<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="default"><input type="hidden" name="address_id" value="{{ address.pk }}"><button class="secondary">Set default</button></form>
+{% endif %}
+<form method="post" style="display:inline" onsubmit="return confirm('Delete this address?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="address_id" value="{{ address.pk }}"><button style="background:#8b3028">Delete</button></form>
+</section>
+{% empty %}<p class="muted">No saved addresses yet.</p>{% endfor %}
+</main>
+</body>
+</html>

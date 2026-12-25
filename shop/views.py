@@ -1,9 +1,10 @@
-﻿from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q, Avg
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from shop.models import Product, ProductReview, WishlistItem
-from orders.models import OrderItem
+from orders.models import OrderItem, OrderNotification
+from accounts.models import CustomerProfile
 
 
 def home(request):
@@ -53,7 +54,18 @@ def home(request):
         if product_id in recently_viewed_lookup
     ]
 
+    user_profile = None
+    unread_notifications = 0
+
+    if request.user.is_authenticated:
+        user_profile, _ = CustomerProfile.objects.get_or_create(user=request.user)
+        unread_notifications = OrderNotification.objects.filter(
+            user=request.user, is_read=False
+        ).count()
+
     return render(request, "home.html", {
+        "user_profile": user_profile,
+        "unread_notifications": unread_notifications,
         "products": products,
         "categories": categories,
         "query": query,

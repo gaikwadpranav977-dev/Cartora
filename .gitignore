@@ -1,4 +1,4 @@
-﻿# Environment variables and secrets
+# Environment variables and secrets
 .env
 .env.*
 
@@ -23,3 +23,16 @@ staticfiles/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Cartora development backups and temporary scripts
+*_backup.py
+*_backup.html
+*_before_*.py
+*_before_*.html
+install_*.py
+update_*.py
+repair_*.py
+add_cartora_products.py
+connect_coupon_messages.py
+test_notifications_rollback.py
+feature_backups/

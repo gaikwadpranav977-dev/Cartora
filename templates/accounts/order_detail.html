@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +17,19 @@
         .detail-item { display: flex; justify-content: space-between; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e5e2da; }
         .detail-total { display: flex; justify-content: space-between; padding-top: 20px; font-size: 20px; font-weight: bold; color: #183b32; }
         .detail-back { color: #183b32; text-decoration: none; display: inline-block; margin-top: 15px; }
+        .invoice-button {
+            display: inline-block;
+            margin: 12px 0 25px;
+            padding: 13px 24px;
+            background: #183b32;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 1px;
+            font-weight: 600;
+            transition: background .2s ease;
+        }
+        .invoice-button:hover { background: #315d4c; }
         .tracking-panel { border:1px solid #dedbd2; background:#fff; padding:25px; margin:22px 0; }
         .tracking-panel h2 { color:#183b32; font-size:21px; margin-bottom:25px; }
         .tracking-list { list-style:none; padding:0; margin:0; }
@@ -43,6 +56,7 @@
 
         <p class="detail-label">ORDER DETAILS</p>
         <h1 class="detail-title">Order #{{ order.id }}</h1>
+        <a class="invoice-button" href="{% url 'download_invoice' order.pk %}">DOWNLOAD INVOICE ↓</a>
 
         <section class="detail-panel">
             <h2>Order Information</h2>
@@ -147,6 +161,3 @@
     </main>
 </body>
 </html>
-
-
-
