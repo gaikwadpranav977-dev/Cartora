@@ -42,6 +42,17 @@ def home(request):
         "category", flat=True
     ).distinct()
 
+    recently_viewed_ids = request.session.get("recently_viewed", [])
+    recently_viewed_lookup = {
+        item.pk: item
+        for item in Product.objects.filter(pk__in=recently_viewed_ids)
+    }
+    recently_viewed_products = [
+        recently_viewed_lookup[product_id]
+        for product_id in recently_viewed_ids
+        if product_id in recently_viewed_lookup
+    ]
+
     return render(request, "home.html", {
         "products": products,
         "categories": categories,
@@ -49,11 +60,21 @@ def home(request):
         "selected_category": category,
         "selected_sort": selected_sort,
         "in_stock_only": in_stock_only,
+        "recently_viewed_products": recently_viewed_products,
     })
 
 
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
+
+    recently_viewed_ids = request.session.get("recently_viewed", [])
+    recently_viewed_ids = [
+        item_id for item_id in recently_viewed_ids
+        if item_id != product.pk
+    ]
+    recently_viewed_ids.insert(0, product.pk)
+    request.session["recently_viewed"] = recently_viewed_ids[:6]
+
     reviews = product.reviews.select_related("user").all()
 
     can_review = False

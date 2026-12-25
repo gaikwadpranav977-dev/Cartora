@@ -123,6 +123,37 @@
         </div>
     </section>
 
+    {% if recently_viewed_products %}
+    <section class="section" id="recently-viewed">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">YOUR BROWSING HISTORY</span>
+                <h2>Recently viewed</h2>
+                <p>Pick up where you left off.</p>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            {% for product in recently_viewed_products %}
+                <a href="{% url 'product_detail' product.pk %}" class="product-card">
+                    <div class="product-image">
+                        {% if product.image_url %}
+                            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <img src="https://placehold.co/600x700/F0EEE7/183D32?text=Cartora" alt="{{ product.name }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3>{{ product.name }}</h3>
+                        <p class="product-price">₹{{ product.price }}</p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     <section class="section" id="about">
         <span class="eyebrow">THE CARTORA APPROACH</span>
         <h2 style="font-family:'Playfair Display',serif;font-size:38px;font-weight:500;">
